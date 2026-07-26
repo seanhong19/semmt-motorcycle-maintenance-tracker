@@ -1,0 +1,150 @@
+// SEMMT — Motorcycle Maintenance Tracker
+// Prisma schema translating the finalised ERD into models.
+//
+// Generator note: using the classic "prisma-client-js" provider rather than
+// the newer "prisma-client" generator. The newer generator only emits
+// TypeScript output (.ts/.mts/.cts — no plain .js option), which would
+// require an extra TS runtime (e.g. tsx) to import from a plain JavaScript
+// backend. "prisma-client-js" outputs a pre-built JS client into
+// node_modules/@prisma/client, importable normally with no extra tooling —
+// the right fit since this project is JavaScript-only.
+//
+// UUID generation note: IDs use Prisma's built-in @default(uuid(7)) rather
+// than @default(dbgenerated("uuidv7()")). The dbgenerated version asks
+// Postgres itself to run a native uuidv7() SQL function, which only exists
+// on Postgres 18+; Neon's provisioned database does not yet expose it,
+// producing error 42883 ("function uuidv7() does not exist") on migration.
+// uuid(7) instead generates the UUIDv7 value inside Prisma's query engine
+// before the row is sent to the database, so it works on any Postgres
+// version and requires no database-side function support.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  // No `url` here — the connection string is read from prisma.config.ts,
+  // which pulls DATABASE_URL from .env via dotenv. This matches the
+  // project's actual generated config; do not add url back here.
+}
+
+// ─────────────────────────────────────────────
+// USER
+// One user owns many motorcycles and many workshops.
+// ─────────────────────────────────────────────
+model User {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  userName       String   @map("user_name")
+  passwordHash   String   @map("password_hash")
+  firstName      String   @map("first_name")
+  lastName       String   @map("last_name")
+  userEmail      String   @unique @map("user_email")
+  userContact    String   @map("user_contact")
+  userBirthdate  DateTime @map("user_birthdate") @db.Date
+  location       String?
+  profilePicture String?  @map("profile_picture")
+
+  motorcycles Motorcycle[]
+  workshops   Workshop[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("user")
+}
+
+// ─────────────────────────────────────────────
+// MOTORCYCLE
+// Belongs to one user. Has many services and many service intervals.
+// Deleting a user cascades to their motorcycles.
+// ─────────────────────────────────────────────
+model Motorcycle {
+  id              String  @id @default(uuid(7)) @db.Uuid
+  userId          String  @map("user_id") @db.Uuid
+  plateNumber     String  @unique @map("plate_number")
+  motorcycleType  String  @map("motorcycle_type")
+  currentMileage  Int     @map("current_mileage")
+  avgKmPerDay     Int?    @map("avg_km_per_day")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  services  Service[]
+  intervals ServiceInterval[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("motorcycle")
+}
+
+// ─────────────────────────────────────────────
+// SERVICE_INTERVAL
+// Belongs to one motorcycle. Reminder engine reads last_service_mileage.
+// Deleting a motorcycle cascades to its intervals.
+// ─────────────────────────────────────────────
+model ServiceInterval {
+  id                  String @id @default(uuid(7)) @db.Uuid
+  motorcycleId        String @map("motorcycle_id") @db.Uuid
+  itemName            String @map("item_name")
+  intervalKm          Int    @map("interval_km")
+  lastServiceMileage  Int    @map("last_service_mileage")
+
+  motorcycle Motorcycle @relation(fields: [motorcycleId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("service_interval")
+}
+
+// ─────────────────────────────────────────────
+// WORKSHOP
+// Belongs to one user (rider creates and owns their own workshop list).
+// Has many services. Restrict deletion if service history exists,
+// so a workshop can't be removed out from under past records.
+// ─────────────────────────────────────────────
+model Workshop {
+  id                 String  @id @default(uuid(7)) @db.Uuid
+  userId             String  @map("user_id") @db.Uuid
+  workshopName       String  @map("workshop_name")
+  workshopAddress    String  @map("workshop_address")
+  workshopContact    String  @map("workshop_contact")
+  workshopWorkingHour String @map("workshop_working_hour")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  services Service[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("workshop")
+}
+
+// ─────────────────────────────────────────────
+// SERVICE
+// Child of both Motorcycle and Workshop.
+// No direct userId — the owning user is reached via motorcycle.motorcycle.userId
+// (normalised: avoids storing a derivable fact twice).
+// Deleting a motorcycle cascades to its services;
+// deleting a workshop is restricted while services reference it.
+// ─────────────────────────────────────────────
+model Service {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  motorcycleId   String   @map("motorcycle_id") @db.Uuid
+  workshopId     String   @map("workshop_id") @db.Uuid
+  serviceDate    DateTime @map("service_date") @db.Date
+  serviceMileage Int      @map("service_mileage")
+  invoicePhoto   String?  @map("invoice_photo")
+  totalCost      Decimal  @map("total_cost") @db.Decimal(10, 2)
+  notes          String?
+
+  motorcycle Motorcycle @relation(fields: [motorcycleId], references: [id], onDelete: Cascade)
+  workshop   Workshop   @relation(fields: [workshopId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("service")
+}
