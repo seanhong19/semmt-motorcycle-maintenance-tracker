@@ -1,0 +1,33 @@
+/* `Mobile Header` — page title (+ optional subtitle) left, one action right. */
+
+.header {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  flex-shrink: 0;
+  gap: var(--space-5);
+  justify-content: space-between;
+  padding: var(--space-9) var(--space-7) var(--space-6);
+  width: 100%;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title {
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.subtitle {
+  color: var(--color-text-muted);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 400;
+}

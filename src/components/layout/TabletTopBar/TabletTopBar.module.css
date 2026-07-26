@@ -1,0 +1,21 @@
+/* `TopBar` (L598): 60px, bottom border, hamburger + brand left, avatar right. */
+
+.topBar {
+  align-items: center;
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: row;
+  flex-shrink: 0;
+  height: var(--topbar-height);
+  justify-content: space-between;
+  padding: 0 var(--space-9);
+  width: 100%;
+}
+
+.left {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-5);
+}

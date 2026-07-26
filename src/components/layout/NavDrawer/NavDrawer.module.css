@@ -1,0 +1,28 @@
+/*
+ * Tablet navigation drawer.
+ *
+ * ⚠ The export drew the hamburger (`TopBar Menu`) on all six tablet artboards
+ * but NEVER designed the panel it opens. The panel itself is the real Sidebar,
+ * reused unchanged — so the only genuinely new pixels here are the scrim,
+ * which is a plain black wash. Flagged in the report for design sign-off.
+ */
+
+.overlay {
+  inset: 0;
+  position: fixed;
+  z-index: 40;
+}
+
+.scrim {
+  background-color: rgba(42, 40, 35, 0.4); /* --color-text at 40% */
+  inset: 0;
+  position: absolute;
+  width: 100%;
+}
+
+.panel {
+  bottom: 0;
+  left: 0;
+  position: absolute;
+  top: 0;
+}

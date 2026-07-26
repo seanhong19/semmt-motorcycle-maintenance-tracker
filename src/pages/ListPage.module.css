@@ -1,0 +1,28 @@
+/*
+ * Shared layout for the two card-grid screens (Motorcycles, Workshops).
+ * Both are: header -> responsive grid of cards -> optional right-hand drawer.
+ */
+
+.grid {
+  display: grid;
+  gap: var(--space-6);
+  grid-template-columns: 1fr;
+  width: 100%;
+}
+
+@media (min-width: 834px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1280px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Cards must stretch to equal height within a row. */
+.grid > * {
+  height: 100%;
+}

@@ -1,0 +1,103 @@
+/*
+ * Form field recipes (`Field Label` / `Field Input Box` / `Field Value`).
+ *
+ * The export drew every control as a <div>, so it defined no focus, hover,
+ * disabled, error or validation state, and no visual difference between a
+ * placeholder and an entered value (both render #7A7466). Real <input>
+ * elements are used here for accessibility; the resting appearance is
+ * unchanged. Validation styling is NOT invented — see the report.
+ */
+
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.label {
+  color: var(--color-text-muted);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.box {
+  align-items: center;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-3);
+  justify-content: flex-start;
+  padding: 11px 12px;
+  width: 100%;
+}
+
+.box:focus-within {
+  /*
+   * The export has no focus state. A border-colour shift to the existing brand
+   * token is the least-invention option that still meets the accessibility
+   * floor; it introduces no new colour. Flagged in the report.
+   */
+  border-color: var(--color-brand);
+}
+
+.control {
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 400;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.control::placeholder {
+  color: var(--color-text-muted);
+}
+
+/* Numeric fields (mileage, cost, dates) use the mono face, as exported. */
+.mono {
+  font-family: var(--font-mono);
+}
+
+/* Leading static text inside the box — the "+60" and "RM" prefixes. */
+.prefix {
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+/* `Sel Box` — select adds a trailing chevron and pushes it right. */
+.select {
+  appearance: none;
+  cursor: pointer;
+}
+
+.chevron {
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+/* `Notes Box` — 112px tall, 12px padding. */
+.textareaBox {
+  align-items: flex-start;
+  height: 112px;
+  padding: var(--space-5);
+}
+
+.textarea {
+  height: 100%;
+  resize: none;
+  line-height: 20px;
+}
+
+.trailingButton {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  display: inline-flex;
+  align-items: center;
+}

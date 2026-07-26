@@ -1,0 +1,45 @@
+.header {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-5);
+  justify-content: space-between;
+  width: 100%;
+}
+
+.workshop {
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: 18px;
+  font-weight: 600;
+  min-width: 0;
+}
+
+.cost {
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.meta {
+  align-items: center;
+  color: var(--color-text-muted);
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.date {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.mileage {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 400;
+}

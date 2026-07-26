@@ -1,0 +1,27 @@
+/*
+ * DELIBERATE EXCEPTION: the export hardcodes half-of-size radii on circular
+ * avatars (17px for 34px, 32px for 64px, 36px for 72px, 38px for 76px, 44px
+ * for 88px), which silently breaks the circle at any other size. This uses
+ * `border-radius: 50%` — visually identical at every exported size, but safe.
+ * Flagged in the report.
+ */
+
+.avatar {
+  align-items: center;
+  background-color: var(--color-brand-tint);
+  border-radius: 50%;
+  color: var(--color-brand);
+  display: inline-flex;
+  flex-shrink: 0;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  justify-content: center;
+  overflow: hidden;
+  text-transform: uppercase;
+}
+
+.image {
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}

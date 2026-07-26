@@ -1,0 +1,48 @@
+/*
+ * `Edit Drawer` (L2396, L4109) — the 400px right rail on desktop. The export
+ * has no modal/dialog anywhere; this rail plus the full-screen mobile Edit
+ * artboards are the only "panel" idioms it defines.
+ *
+ * On mobile the same component becomes a full-screen page (matching artboards
+ * L1459 / L3320 / L7558), so one component covers both drawn treatments.
+ */
+
+.drawer {
+  background-color: var(--color-surface);
+  border-left: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: var(--space-9);
+  overflow-y: auto;
+  padding: var(--space-12);
+  width: var(--drawer-width);
+}
+
+.header {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-5);
+  justify-content: space-between;
+  width: 100%;
+}
+
+.title {
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* Mobile: the panel IS the page, so no rail chrome. */
+.fullScreen {
+  border-left: none;
+  flex: 1 1 auto;
+  padding: var(--space-9) var(--space-7);
+  width: 100%;
+}
+
+.fullScreen .header {
+  display: none;
+}

@@ -1,0 +1,65 @@
+/*
+ * `Moto Selector` — the bike picker on the Dashboard header.
+ * Desktop padding 8px 12px (L8009); mobile 12px 14px (L9333). Both preserved.
+ */
+
+.selector {
+  align-items: center;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-4);
+  justify-content: space-between;
+  padding: var(--space-5) 14px;
+  position: relative;
+  width: 100%;
+}
+
+@media (min-width: 834px) {
+  .selector {
+    padding: var(--space-3) var(--space-5);
+    width: fit-content;
+    min-width: 240px;
+  }
+}
+
+.text {
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-3);
+  align-items: baseline;
+  min-width: 0;
+}
+
+.type {
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.plate {
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.chevron {
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+/* A real <select> layered over the drawn control keeps keyboard/AT support. */
+.nativeSelect {
+  cursor: pointer;
+  inset: 0;
+  opacity: 0;
+  position: absolute;
+  width: 100%;
+}

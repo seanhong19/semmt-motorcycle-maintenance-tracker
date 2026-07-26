@@ -1,0 +1,112 @@
+/*
+ * Shared shell for Login and Register (`Auth Card` L29 / `Register Card` L10075).
+ * Both centre a bordered card on the page canvas, outside the app shell.
+ */
+
+.page {
+  align-items: center;
+  background-color: var(--color-bg);
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+  padding: var(--space-10) var(--space-7);
+  width: 100%;
+}
+
+.card {
+  align-items: flex-start;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  padding: var(--space-10);
+  width: 100%;
+}
+
+@media (min-width: 834px) {
+  .card {
+    /*
+     * The export sets the register card to 36px padding on tablet (L10604) but
+     * 40px on desktop (L10075), while the auth card is 40px at both. Preserved
+     * rather than normalised — flagged in the report.
+     */
+    padding: 36px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .card {
+    padding: 40px;
+  }
+}
+
+.login {
+  max-width: 420px;
+}
+
+.register {
+  max-width: 560px;
+}
+
+.brandRow {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.heading {
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: 23px;
+  font-weight: 700;
+  width: 100%;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+  width: 100%;
+}
+
+/* Register uses a two-up grid on wider tiers (first/last name, etc.). */
+.grid {
+  display: grid;
+  gap: var(--space-7);
+  grid-template-columns: 1fr;
+  width: 100%;
+}
+
+@media (min-width: 834px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.footer {
+  color: var(--color-text-muted);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  text-align: center;
+  width: 100%;
+}
+
+.footerLink {
+  color: var(--color-brand);
+  font-weight: 600;
+}
+
+.eye {
+  color: var(--color-text-muted);
+  display: inline-flex;
+}
+
+.uploader {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-7);
+  width: 100%;
+}

@@ -1,0 +1,44 @@
+/* `BottomTabBar` (L1328): top border, 5 equal tabs, 22px icons, 10px labels. */
+
+.bar {
+  align-items: center;
+  background-color: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: row;
+  flex-shrink: 0;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-1);
+  width: 100%;
+}
+
+.tab {
+  align-items: center;
+  color: var(--color-text-muted);
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--space-1);
+  justify-content: center;
+  padding: var(--space-3) 2px;
+}
+
+.label {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+/*
+ * The export's active tab fill (L1358) carries NO border-radius, unlike the
+ * sidebar's equivalent highlight which uses 5px (L7826). Preserved as drawn —
+ * flagged in the report as an inconsistency rather than silently rounded.
+ */
+.active {
+  background-color: var(--color-brand-tint);
+  color: var(--color-brand);
+}
+
+.active .label {
+  font-weight: 600;
+}

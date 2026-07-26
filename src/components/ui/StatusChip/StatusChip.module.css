@@ -1,0 +1,54 @@
+/*
+ * Traffic-light status chip (`MC Status` in the export).
+ * A strict 3x2 matrix: solid dot + label in the status colour, on the tint.
+ */
+
+.chip {
+  align-items: center;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  flex-direction: row;
+  flex-shrink: 0;
+  gap: var(--space-2);
+  justify-content: flex-start;
+  padding: 5px 10px;
+  width: fit-content;
+}
+
+.dot {
+  border-radius: 50%;
+  flex-shrink: 0;
+  height: 8px;
+  width: 8px;
+}
+
+.label {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.overdue {
+  background-color: var(--color-overdue-bg);
+  color: var(--color-overdue);
+}
+.overdue .dot {
+  background-color: var(--color-overdue);
+}
+
+.dueSoon {
+  background-color: var(--color-due-soon-bg);
+  color: var(--color-due-soon);
+}
+.dueSoon .dot {
+  background-color: var(--color-due-soon);
+}
+
+.ok {
+  background-color: var(--color-ok-bg);
+  color: var(--color-ok);
+}
+.ok .dot {
+  background-color: var(--color-ok);
+}

@@ -1,0 +1,28 @@
+/* The Log in / Register toggle on the auth card. Track #EFEADD, thumb #FBF9F3. */
+
+.track {
+  background-color: var(--color-sunken);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: row;
+  gap: 0;
+  padding: 3px;
+  width: 100%;
+}
+
+.segment {
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  flex: 1 1 0;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 9px 12px;
+  text-align: center;
+}
+
+.active {
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 600;
+}

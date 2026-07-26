@@ -1,0 +1,32 @@
+/*
+ * Sidebar nav row (L7826 active / L7851 inactive). The two states differ by
+ * exactly three properties: background, label colour, label weight.
+ */
+
+.item {
+  align-items: center;
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  display: flex;
+  flex-direction: row;
+  flex-shrink: 0;
+  gap: var(--space-5);
+  justify-content: flex-start;
+  padding: 11px 14px;
+  width: 100%;
+}
+
+.label {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.active {
+  background-color: var(--color-brand-tint);
+  color: var(--color-brand);
+}
+
+.active .label {
+  font-weight: 600;
+}

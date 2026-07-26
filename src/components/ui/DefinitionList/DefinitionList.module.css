@@ -1,0 +1,44 @@
+/*
+ * The uppercase label-over-value pair used on the History detail pane
+ * (`Det Row` / `DL` / `DV`) and the Profile personal-details grid (`Pair`).
+ */
+
+.list {
+  display: grid;
+  gap: var(--space-7);
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  width: 100%;
+}
+
+.single {
+  grid-template-columns: 1fr;
+}
+
+.pair {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.term {
+  color: var(--color-text-muted);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.value {
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Numeric values (mileage, deltas, dates) use the mono face, as exported. */
+.mono {
+  font-family: var(--font-mono);
+}

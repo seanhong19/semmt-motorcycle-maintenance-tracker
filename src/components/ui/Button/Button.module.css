@@ -1,0 +1,67 @@
+/*
+ * Button recipes, verbatim from the export.
+ *   primary   — L7251-style fill: #2C5F6F bg, #FBF9F3 label, padding 13px 20px
+ *   secondary — #FBF9F3 bg + 1px #DAD3C2 border, same padding
+ *   tertiary  — no bg/border, brand label (Iv Add / MT Add / WS Add)
+ * There is deliberately NO danger variant — the export never defined one, and
+ * #A6402F is reserved exclusively for Overdue status. See the report.
+ */
+
+.base {
+  align-items: center;
+  border-radius: var(--radius-md);
+  display: inline-flex;
+  flex-direction: row;
+  flex-shrink: 0;
+  gap: var(--space-3);
+  justify-content: center;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.primary {
+  background-color: var(--color-brand);
+  color: var(--color-surface);
+  padding: 13px 20px;
+}
+
+.secondary {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  padding: 13px 20px;
+  /*
+   * The export contradicts itself here: `Btn Cancel` labels are #2A2823
+   * (L2777, L4234, L5275, L5706, L6328) while `Btn Update` labels are #2C5F6F
+   * (L8078, L8770) on an identical container. Preserved as the more common
+   * #2A2823; the `brandLabel` modifier below reproduces the other. Flagged.
+   */
+  color: var(--color-text);
+}
+
+.brandLabel {
+  color: var(--color-brand);
+}
+
+.tertiary {
+  background-color: transparent;
+  color: var(--color-brand);
+  padding: var(--space-3) 0;
+  gap: var(--space-2);
+}
+
+/* Compact fill used only by the mobile Dashboard hero (L9407). */
+.compact {
+  padding: 7px 12px;
+  font-size: 13px;
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+.base:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

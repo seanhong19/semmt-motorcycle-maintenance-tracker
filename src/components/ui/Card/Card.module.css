@@ -1,0 +1,44 @@
+/*
+ * The universal container. One recipe covers Motorcycles, Workshops, History,
+ * Dashboard reminders and Profile sections.
+ *
+ * Note there is NO box-shadow — the export contains zero. Depth is expressed
+ * purely with the 1px #DAD3C2 border. Preserved deliberately.
+ */
+
+.card {
+  align-items: flex-start;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  justify-content: flex-start;
+  padding: var(--space-7);
+  width: 100%;
+}
+
+/* Selected list row / selected bike card (L2112, L3717, L6603). */
+.selected {
+  border: 2px solid var(--color-brand);
+  /* Compensate for the extra border px so selection doesn't shift layout. */
+  padding: 15px;
+}
+
+/* Large containers use the 6px radius + 24px padding (auth card, hero). */
+.large {
+  border-radius: var(--radius-lg);
+  padding: var(--space-10);
+}
+
+/* Profile section wrapper (L12130) — the export's outlier 6px/20px padding. */
+.flush {
+  gap: 0;
+  padding: var(--space-2) var(--space-9);
+}
+
+.interactive {
+  cursor: pointer;
+  text-align: left;
+}
