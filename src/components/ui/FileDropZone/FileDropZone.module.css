@@ -1,0 +1,62 @@
+/* `Drop Zone` on the Log Service form — 6px radius, sunken fill, dashed edge. */
+
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.label {
+  color: var(--color-text-muted);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.zone {
+  align-items: center;
+  background-color: var(--color-sunken);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  justify-content: center;
+  padding: var(--space-10);
+  text-align: center;
+  width: 100%;
+}
+
+.icon {
+  color: var(--color-text-muted);
+}
+
+.fileName {
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.meta {
+  color: var(--color-text-muted);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.thumb {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  max-height: 140px;
+  object-fit: cover;
+  width: auto;
+}

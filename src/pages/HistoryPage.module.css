@@ -1,0 +1,41 @@
+/*
+ * Screen 6 · History. Desktop is a 400px list pane + detail pane (L6348);
+ * tablet shows the list only (L6945 — the export never designed a tablet
+ * detail pane, flagged in the report); mobile is list -> full-screen detail.
+ */
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: 100%;
+}
+
+.detailPane {
+  border-left: 1px solid var(--color-border);
+  display: none;
+  flex-shrink: 0;
+  overflow-y: auto;
+  padding: var(--space-12);
+  width: var(--drawer-width);
+}
+
+@media (min-width: 1280px) {
+  .detailPane {
+    display: block;
+  }
+}
+
+.placeholder {
+  color: var(--color-text-muted);
+  font-family: var(--font-ui);
+  font-size: 14px;
+}
+
+.mobilePage {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  width: 100%;
+}

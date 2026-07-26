@@ -1,0 +1,46 @@
+/* `MC` reminder card on the Dashboard — the traffic-light surface. */
+
+.header {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-5);
+  justify-content: space-between;
+  width: 100%;
+}
+
+.itemName {
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 600;
+  min-width: 0;
+}
+
+.figure {
+  align-items: baseline;
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-2);
+}
+
+.number {
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.caption {
+  color: var(--color-text-muted);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.meta {
+  color: var(--color-text-muted);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 400;
+}

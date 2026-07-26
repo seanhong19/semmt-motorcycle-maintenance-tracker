@@ -1,0 +1,39 @@
+/* Dashboard hero stat (`Stat Overdue` / `Stat Dot` / `Stat Count` / `Stat Label`). */
+
+.tile {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-3);
+}
+
+.dot {
+  border-radius: 50%;
+  flex-shrink: 0;
+  height: 10px;
+  width: 10px;
+}
+
+.count {
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.label {
+  color: var(--color-text-muted);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.overdue {
+  background-color: var(--color-overdue);
+}
+.dueSoon {
+  background-color: var(--color-due-soon);
+}
+.ok {
+  background-color: var(--color-ok);
+}

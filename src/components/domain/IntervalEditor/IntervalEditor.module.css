@@ -1,0 +1,78 @@
+/*
+ * `Interval Editor` (L1653+) inside the Motorcycle edit drawer.
+ * The export uses no <table> — it's flex rows with an `Iv Hdr` label row.
+ *
+ * This is where ServiceInterval is maintained. The export never gave intervals
+ * a dedicated screen (its numbering skips "3"), so this drawer is the only
+ * surface for them.
+ */
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.headerRow {
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.headerLabel {
+  color: var(--color-text-muted);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.itemCol {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.kmCol {
+  flex: 0 0 96px;
+}
+
+/* Spacer matching the 40x40 delete button so headers line up with rows. */
+.actionCol {
+  flex: 0 0 40px;
+}
+
+.row {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.input {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  padding: 11px 12px;
+}
+
+.input:focus {
+  border-color: var(--color-brand);
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.empty {
+  color: var(--color-text-muted);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  padding: var(--space-3) 0;
+}

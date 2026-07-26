@@ -1,0 +1,48 @@
+/*
+ * Tier switching. The export had no @media queries at all — it expressed
+ * responsiveness only as three hand-drawn artboard widths (1440 / 834 / 390).
+ * These breakpoints are authored from those widths:
+ *
+ *   < 834px            mobile   — MobileHeader + BottomTabBar
+ *   834px – 1279px     tablet   — TabletTopBar + slide-in NavDrawer
+ *   >= 1280px          desktop  — persistent Sidebar
+ */
+
+.shell {
+  display: flex;
+  flex-direction: row;
+  height: 100vh;
+  overflow: hidden;
+  width: 100%;
+}
+
+.sidebarSlot {
+  display: none;
+}
+
+@media (min-width: 1280px) {
+  .sidebarSlot {
+    display: block;
+    height: 100vh;
+  }
+}
+
+.body {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/*
+ * <main> is a flex ROW so a page can render its scrollable content and an
+ * Edit Drawer side by side, with the drawer flush to the right edge.
+ */
+.main {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: row;
+  min-height: 0;
+  overflow: hidden;
+}

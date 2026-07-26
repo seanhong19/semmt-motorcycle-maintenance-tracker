@@ -1,0 +1,98 @@
+/*
+ * Global reset + base. The export shipped only a 7-line <style> block
+ * (box-sizing reset + body margin); the rest here is the minimum needed to
+ * turn its <div>-only markup into real, accessible HTML elements without
+ * changing how anything looks.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/*
+ * The export drew every control as a <div>, so it had no native element styles
+ * to neutralise. We use real <button>/<input>/<select>/<textarea> for
+ * accessibility, which means stripping the UA defaults the export never had.
+ */
+button {
+  border: none;
+  background: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+input,
+select,
+textarea {
+  border: none;
+  background: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  width: 100%;
+}
+
+input:focus,
+select:focus,
+textarea:focus,
+button:focus {
+  outline: none;
+}
+
+/*
+ * The export defined no focus state at all. Rather than invent a visual
+ * treatment, we keep the browser's own focus ring for keyboard users only —
+ * this is an accessibility floor, not a design decision. Flagged in the report.
+ */
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul,
+ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+  font-weight: inherit;
+  font-size: inherit;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}

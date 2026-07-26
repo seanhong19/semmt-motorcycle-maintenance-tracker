@@ -1,0 +1,53 @@
+/*
+ * Lifted from the ONE empty state the export designed — `4 · Workshops ·
+ * Mobile Empty` (L4812–L5023). The recipe is: 64px #EFEADD circle icon well ->
+ * 17px/600 title -> 14px/400 body at line-height 20px -> primary CTA, in a
+ * centred column with `padding: 0 40px`.
+ *
+ * The same recipe is now reused on Motorcycles, History and the Dashboard
+ * reminder list, which the export left with no empty state at all.
+ */
+
+.root {
+  align-items: center;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--space-6);
+  justify-content: center;
+  padding: 48px 40px;
+  text-align: center;
+  width: 100%;
+}
+
+.iconWell {
+  align-items: center;
+  background-color: var(--color-sunken);
+  border-radius: 50%;
+  color: var(--color-text-muted);
+  display: flex;
+  flex-shrink: 0;
+  height: 64px;
+  justify-content: center;
+  width: 64px;
+}
+
+.title {
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.body {
+  color: var(--color-text-muted);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  max-width: 280px;
+}
+
+.action {
+  margin-top: var(--space-2);
+}

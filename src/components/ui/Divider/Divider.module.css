@@ -1,0 +1,12 @@
+/*
+ * The export never used `border-top` for rules — it drew a 1px-tall filled div
+ * every time. Reproduced as-is so spacing behaves identically inside flex
+ * columns (a border on a sibling would collapse differently).
+ */
+
+.divider {
+  background-color: var(--color-border);
+  flex-shrink: 0;
+  height: 1px;
+  width: 100%;
+}

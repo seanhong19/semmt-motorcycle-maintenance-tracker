@@ -1,0 +1,90 @@
+/*
+ * Dashboard `Mileage Hero` — 6px radius, the big mono odometer, and the
+ * three traffic-light stat tiles.
+ *
+ * The export drifts here between tiers: desktop uses `padding: 24px` (L8097),
+ * mobile uses `padding: 20px` (L9393). Both are preserved via the media query
+ * below rather than normalised. Flagged in the report.
+ */
+
+.hero {
+  align-items: flex-start;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+  padding: var(--space-9);
+  width: 100%;
+}
+
+@media (min-width: 834px) {
+  .hero {
+    padding: var(--space-10);
+  }
+}
+
+.label {
+  color: var(--color-text-muted);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.readingRow {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  justify-content: space-between;
+  width: 100%;
+}
+
+.reading {
+  align-items: baseline;
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-3);
+}
+
+.odometer {
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+@media (min-width: 1280px) {
+  .odometer {
+    font-size: 42px;
+  }
+}
+
+.unit {
+  color: var(--color-text-muted);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.note {
+  color: var(--color-text-muted);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.stats {
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--space-9);
+  padding-top: var(--space-7);
+  width: 100%;
+}

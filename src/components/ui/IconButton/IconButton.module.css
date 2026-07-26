@@ -1,0 +1,55 @@
+/*
+ * Square icon button.
+ *
+ * DELIBERATE EXCEPTION: the export's `Btn Log` (L7251) is a 35x35 box carrying
+ * `padding: 13px 20px` — 40px of horizontal padding inside a 35px box, which
+ * cannot render. This uses the `Mobile Add` recipe instead (L1024: 38x38, no
+ * padding), which is what every other mobile icon button in the export uses.
+ * Flagged in the report.
+ */
+
+.base {
+  align-items: center;
+  border-radius: var(--radius-md);
+  display: inline-flex;
+  flex-shrink: 0;
+  height: 38px;
+  width: 38px;
+  justify-content: center;
+}
+
+.primary {
+  background-color: var(--color-brand);
+  color: var(--color-surface);
+}
+
+.secondary {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+/* `Iv Del` interval-row delete (L1653) — 40x40, neutral, no danger colour. */
+.ghost {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  height: 40px;
+  width: 40px;
+}
+
+/* `Edit Icon Btn` on cards — 34x34 brand tint. */
+.tint {
+  background-color: var(--color-brand-tint);
+  color: var(--color-brand);
+  height: 34px;
+  width: 34px;
+}
+
+/* Bare icon, no chrome — app-bar back chevron, top-bar hamburger. */
+.bare {
+  background-color: transparent;
+  color: var(--color-text);
+  height: 34px;
+  width: 34px;
+}
