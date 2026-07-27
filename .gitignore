@@ -29,3 +29,6 @@ dist-ssr
 # The current generator is prisma-client-js, which emits into node_modules,
 # but this stays in case the generator is switched.
 src/generated/prisma
+
+# Uploaded invoice photos (user data)
+uploads/

@@ -1,55 +1,84 @@
 import { Router } from 'express';
+import prisma from '../lib/prisma.js';
 import requireAuth from '../middleware/auth.js';
+import { conflict, notFound, requireFields } from '../lib/http.js';
 
 /*
- * Mounted at /api/workshops
- *
- * Backed by the Prisma `Workshop` model:
- *   userId, workshopName, workshopAddress, workshopContact, workshopWorkingHour
- *
- * Scope every query by `userId: req.userId`.
- *
- * ⚠ SCHEMA NOTE — the important one on this resource:
- * `Service.workshop` is declared `onDelete: Restrict`, NOT Cascade. Deleting a
- * workshop that still has service records will throw a Prisma foreign-key error
- * (P2003) rather than deleting anything. DELETE /:id must catch that and return
- * 409 with an explanation — the client currently has no delete affordance and no
- * confirm dialog designed for this, so the error path matters.
- *
- * Endpoints:
- *   GET    /      — list the caller's workshops
- *   POST   /      — create
- *   GET    /:id   — fetch one
- *   PATCH  /:id   — update
- *   DELETE /:id   — delete; 409 if services reference it (see above)
+ * Mounted at /api/workshops — Prisma `Workshop`.
+ * Scoped by `userId: req.userId`.
  */
 const router = Router();
-
 router.use(requireAuth);
 
-router.get('/', (req, res) => {
-  // TODO: implement
-  res.status(501).json({ error: 'Not implemented: GET /api/workshops' });
+const FIELDS = [
+  'workshopName',
+  'workshopAddress',
+  'workshopContact',
+  'workshopWorkingHour',
+];
+
+router.get('/', async (req, res) => {
+  res.json(
+    await prisma.workshop.findMany({
+      where: { userId: req.userId },
+      orderBy: { createdAt: 'asc' },
+    }),
+  );
 });
 
-router.post('/', (req, res) => {
-  // TODO: implement
-  res.status(501).json({ error: 'Not implemented: POST /api/workshops' });
+router.post('/', async (req, res) => {
+  requireFields(req.body, FIELDS);
+  const workshop = await prisma.workshop.create({
+    data: {
+      userId: req.userId,
+      ...Object.fromEntries(FIELDS.map((f) => [f, String(req.body[f]).trim()])),
+    },
+  });
+  res.status(201).json(workshop);
 });
 
-router.get('/:id', (req, res) => {
-  // TODO: implement
-  res.status(501).json({ error: 'Not implemented: GET /api/workshops/:id' });
+router.get('/:id', async (req, res) => {
+  const workshop = await prisma.workshop.findFirst({
+    where: { id: req.params.id, userId: req.userId },
+  });
+  if (!workshop) throw notFound('Workshop not found');
+  res.json(workshop);
 });
 
-router.patch('/:id', (req, res) => {
-  // TODO: implement
-  res.status(501).json({ error: 'Not implemented: PATCH /api/workshops/:id' });
+router.patch('/:id', async (req, res) => {
+  const existing = await prisma.workshop.findFirst({
+    where: { id: req.params.id, userId: req.userId },
+  });
+  if (!existing) throw notFound('Workshop not found');
+
+  const data = {};
+  for (const f of FIELDS) {
+    if (req.body[f] !== undefined) data[f] = String(req.body[f]).trim();
+  }
+
+  res.json(await prisma.workshop.update({ where: { id: req.params.id }, data }));
 });
 
-router.delete('/:id', (req, res) => {
-  // TODO: implement — catch Prisma P2003 and return 409, do not 500
-  res.status(501).json({ error: 'Not implemented: DELETE /api/workshops/:id' });
+router.delete('/:id', async (req, res) => {
+  const existing = await prisma.workshop.findFirst({
+    where: { id: req.params.id, userId: req.userId },
+  });
+  if (!existing) throw notFound('Workshop not found');
+
+  /*
+   * Service.workshop is onDelete: Restrict, so Postgres refuses the delete
+   * while any service references it. Check explicitly and return a 409 the UI
+   * can explain, rather than letting a raw P2003 surface as a 500.
+   */
+  const used = await prisma.service.count({ where: { workshopId: req.params.id } });
+  if (used > 0) {
+    throw conflict(
+      `Cannot delete this workshop — ${used} service record${used === 1 ? '' : 's'} still reference${used === 1 ? 's' : ''} it.`,
+    );
+  }
+
+  await prisma.workshop.delete({ where: { id: req.params.id } });
+  res.status(204).end();
 });
 
 export default router;

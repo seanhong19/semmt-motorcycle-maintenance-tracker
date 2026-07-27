@@ -1,0 +1,105 @@
+/*
+ * NEW SURFACE — the design export contained no modal, dialog or overlay of any
+ * kind. This is the first one, built only from existing tokens: the scrim is
+ * --color-text at 72%, the frame is --color-surface with the standard border.
+ * Flagged in the report rather than introduced silently.
+ */
+
+.overlay {
+  align-items: center;
+  background-color: rgba(42, 40, 35, 0.72); /* --color-text @ 72% */
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: var(--space-10);
+  position: fixed;
+  z-index: 60; /* above the tablet nav drawer (40) */
+}
+
+.frame {
+  align-items: center;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-height: 100%;
+  max-width: 100%;
+  padding: var(--space-6);
+}
+
+.header {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-5);
+  justify-content: space-between;
+  width: 100%;
+}
+
+.caption {
+  color: var(--color-text-muted);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.close {
+  align-items: center;
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  display: inline-flex;
+  flex-shrink: 0;
+  height: 32px;
+  justify-content: center;
+  width: 32px;
+}
+
+.close:hover {
+  background-color: var(--color-sunken);
+  color: var(--color-text);
+}
+
+.image {
+  border-radius: var(--radius-md);
+  max-height: calc(100vh - 180px);
+  max-width: 100%;
+  object-fit: contain;
+}
+
+/* The trigger: an image button that reads as enlargeable. */
+.trigger {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  display: block;
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+}
+
+.triggerImage {
+  display: block;
+  max-height: 220px;
+  object-fit: cover;
+  width: 100%;
+}
+
+.triggerHint {
+  align-items: center;
+  background-color: rgba(42, 40, 35, 0.66);
+  border-radius: var(--radius-sm);
+  bottom: var(--space-3);
+  color: var(--color-surface);
+  display: inline-flex;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 600;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  position: absolute;
+  right: var(--space-3);
+}

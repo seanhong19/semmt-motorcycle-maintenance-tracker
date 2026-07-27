@@ -12,6 +12,7 @@ export default function Card({
   selected = false,
   large = false,
   flush = false,
+  tight = false,
   to,
   as: Element = 'div',
   children,
@@ -23,6 +24,7 @@ export default function Card({
     selected && styles.selected,
     large && styles.large,
     flush && styles.flush,
+    tight && styles.tight,
     (to || rest.onClick) && styles.interactive,
     className,
   ]
@@ -30,11 +32,17 @@ export default function Card({
     .join(' ');
 
   if (to) {
-    return (
+    const link = (
       <Link to={to} className={classes} {...rest}>
         {children}
       </Link>
     );
+    /*
+     * Keep the wrapper element when one was asked for. Returning the bare
+     * <Link> put anchors directly inside a <ul>, which is invalid markup and
+     * costs the list its item semantics for screen readers.
+     */
+    return Element === 'div' ? link : <Element className={styles.wrapper}>{link}</Element>;
   }
 
   return (

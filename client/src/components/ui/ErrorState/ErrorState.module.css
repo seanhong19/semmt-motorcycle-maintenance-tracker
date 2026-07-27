@@ -1,0 +1,76 @@
+/*
+ * NEW SURFACE — the export contained no error state.
+ *
+ * Uses the existing overdue red (#A6402F on #F1DED9), which until now was
+ * reserved exclusively for the Overdue status chip. That is a deliberate
+ * extension of the traffic-light palette into "something is wrong", and is
+ * called out in the report rather than done silently.
+ */
+
+.block {
+  align-items: flex-start;
+  background-color: var(--color-overdue-bg);
+  border: 1px solid var(--color-overdue);
+  border-radius: var(--radius-md);
+  color: var(--color-overdue);
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-5);
+  padding: var(--space-6) var(--space-7);
+  width: 100%;
+}
+
+.icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.title {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.message {
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 19px;
+  overflow-wrap: anywhere;
+}
+
+.retry {
+  align-self: flex-start;
+  color: var(--color-overdue);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: var(--space-1);
+  text-decoration: underline;
+}
+
+/* Centred variant for a whole failed page rather than an inline banner. */
+.page {
+  align-items: center;
+  align-self: center;
+  flex-direction: column;
+  margin: auto;
+  max-width: 460px;
+  text-align: center;
+}
+
+.page .body {
+  align-items: center;
+}
+
+.page .retry {
+  align-self: center;
+}

@@ -1,56 +1,97 @@
 import { Router } from 'express';
+import prisma from '../lib/prisma.js';
 import requireAuth from '../middleware/auth.js';
+import { conflict, notFound, requireFields, toInt } from '../lib/http.js';
 
 /*
- * Mounted at /api/motorcycles
- *
- * Backed by the Prisma `Motorcycle` model:
- *   userId, plateNumber (@unique), motorcycleType, currentMileage, avgKmPerDay?
- *
- * Every query must be scoped by `userId: req.userId` — a user must never be able
- * to read or mutate another user's bikes.
- *
- * Schema notes:
- *   - `plateNumber` is @unique GLOBALLY, not per user. A collision with another
- *     user's plate must return 409, and the message must not leak that the plate
- *     belongs to someone else.
- *   - `avgKmPerDay` is nullable; the dashboard's day estimate depends on it.
- *   - Deleting a Motorcycle cascades to its Services and ServiceIntervals.
- *
- * Endpoints:
- *   GET    /      — list the caller's motorcycles
- *   POST   /      — create one for the caller
- *   GET    /:id   — fetch one (404 if not owned by the caller)
- *   PATCH  /:id   — update; used by "Update mileage" on the dashboard
- *   DELETE /:id   — delete (cascades to services + intervals)
+ * Mounted at /api/motorcycles — Prisma `Motorcycle`.
+ * Every query is scoped by `userId: req.userId`.
  */
 const router = Router();
-
 router.use(requireAuth);
 
-router.get('/', (req, res) => {
-  // TODO: implement
-  res.status(501).json({ error: 'Not implemented: GET /api/motorcycles' });
+/** Loads a motorcycle the caller owns, or throws 404. */
+async function ownedMotorcycle(id, userId) {
+  const bike = await prisma.motorcycle.findFirst({ where: { id, userId } });
+  if (!bike) throw notFound('Motorcycle not found');
+  return bike;
+}
+
+router.get('/', async (req, res) => {
+  res.json(
+    await prisma.motorcycle.findMany({
+      where: { userId: req.userId },
+      orderBy: { createdAt: 'asc' },
+    }),
+  );
 });
 
-router.post('/', (req, res) => {
-  // TODO: implement
-  res.status(501).json({ error: 'Not implemented: POST /api/motorcycles' });
+router.post('/', async (req, res) => {
+  requireFields(req.body, ['plateNumber', 'motorcycleType', 'currentMileage']);
+  const plateNumber = String(req.body.plateNumber).trim().toUpperCase();
+
+  /*
+   * plateNumber is @unique GLOBALLY, not per user. Check first so a clash
+   * returns 409 rather than a raw Prisma P2002 -> 500. The message must not
+   * reveal that the plate belongs to a different account.
+   */
+  if (await prisma.motorcycle.findUnique({ where: { plateNumber } })) {
+    throw conflict('That plate number is already registered');
+  }
+
+  const bike = await prisma.motorcycle.create({
+    data: {
+      userId: req.userId,
+      plateNumber,
+      motorcycleType: String(req.body.motorcycleType).trim(),
+      currentMileage: toInt(req.body.currentMileage, 'currentMileage'),
+      avgKmPerDay: toInt(req.body.avgKmPerDay, 'avgKmPerDay', { optional: true }),
+    },
+  });
+
+  res.status(201).json(bike);
 });
 
-router.get('/:id', (req, res) => {
-  // TODO: implement
-  res.status(501).json({ error: 'Not implemented: GET /api/motorcycles/:id' });
+router.get('/:id', async (req, res) => {
+  const bike = await prisma.motorcycle.findFirst({
+    where: { id: req.params.id, userId: req.userId },
+    include: { intervals: { orderBy: { createdAt: 'asc' } } },
+  });
+  if (!bike) throw notFound('Motorcycle not found');
+  res.json(bike);
 });
 
-router.patch('/:id', (req, res) => {
-  // TODO: implement
-  res.status(501).json({ error: 'Not implemented: PATCH /api/motorcycles/:id' });
+/** Also serves the dashboard's "Update mileage" action. */
+router.patch('/:id', async (req, res) => {
+  await ownedMotorcycle(req.params.id, req.userId);
+
+  const data = {};
+  if (req.body.motorcycleType !== undefined) {
+    data.motorcycleType = String(req.body.motorcycleType).trim();
+  }
+  if (req.body.currentMileage !== undefined) {
+    data.currentMileage = toInt(req.body.currentMileage, 'currentMileage');
+  }
+  if (req.body.avgKmPerDay !== undefined) {
+    data.avgKmPerDay = toInt(req.body.avgKmPerDay, 'avgKmPerDay', { optional: true });
+  }
+  if (req.body.plateNumber !== undefined) {
+    const plateNumber = String(req.body.plateNumber).trim().toUpperCase();
+    const clash = await prisma.motorcycle.findUnique({ where: { plateNumber } });
+    if (clash && clash.id !== req.params.id) {
+      throw conflict('That plate number is already registered');
+    }
+    data.plateNumber = plateNumber;
+  }
+
+  res.json(await prisma.motorcycle.update({ where: { id: req.params.id }, data }));
 });
 
-router.delete('/:id', (req, res) => {
-  // TODO: implement
-  res.status(501).json({ error: 'Not implemented: DELETE /api/motorcycles/:id' });
+router.delete('/:id', async (req, res) => {
+  await ownedMotorcycle(req.params.id, req.userId);
+  // Cascades to this bike's services and intervals (schema onDelete: Cascade).
+  await prisma.motorcycle.delete({ where: { id: req.params.id } });
+  res.status(204).end();
 });
 
 export default router;

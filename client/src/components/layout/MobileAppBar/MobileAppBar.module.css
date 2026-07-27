@@ -4,6 +4,13 @@
  * *instead of* the bottom tab bar.
  */
 
+/*
+ * The bar sits *outside* PageContent, whose mobile padding is `0 16px 24px` —
+ * no top padding, because the pages that keep their header inside it use
+ * MobileHeader, which brings its own. App-bar pages had neither, so the first
+ * field/heading butted straight up against the divider. The margin restores
+ * the same breathing room MobileHeader's top padding gives.
+ */
 .bar {
   align-items: center;
   background-color: var(--color-surface);
@@ -13,6 +20,7 @@
   flex-shrink: 0;
   gap: var(--space-3);
   height: var(--topbar-height);
+  margin-bottom: var(--space-9);
   padding: 0 var(--space-5);
   width: 100%;
 }

@@ -1,0 +1,185 @@
+/*
+ * Collapsible scrollable-list time picker.
+ *
+ * Collapsed it is a single field-height row showing the current value; opening
+ * it reveals three independent columns (hour, minute, AM/PM), each scrolling to
+ * its selection.
+ *
+ * The reference mock highlights the selected row in a bright blue; this uses
+ * the SEMMT brand teal instead so the control doesn't introduce a colour the
+ * rest of the app never uses. Same layout and behaviour.
+ *
+ * The panel expands inline rather than floating over the form: these pickers
+ * live inside a 400px drawer with its own `overflow-y: auto`, and an absolutely
+ * positioned dropdown would be clipped by it.
+ */
+
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.label {
+  color: var(--color-text-muted);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Collapsed trigger — matches the Field input-box recipe. */
+.trigger {
+  align-items: center;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-3);
+  justify-content: space-between;
+  padding: 11px 12px;
+  width: 100%;
+}
+
+.trigger:focus-visible {
+  border-color: var(--color-brand);
+  outline: none;
+}
+
+.triggerOpen {
+  border-color: var(--color-brand);
+}
+
+.triggerError {
+  border-color: var(--color-overdue);
+}
+
+.triggerLead {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.triggerIcon {
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+.triggerValue {
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.chevron {
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+/* Expanded panel. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.columns {
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.column {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  flex: 1 1 0;
+  height: 176px;
+  min-width: 0;
+  overflow-y: auto;
+  padding: var(--space-1);
+  /* Snap so a flick settles on a value rather than between two. */
+  scroll-snap-type: y proximity;
+}
+
+.column:focus-visible {
+  border-color: var(--color-brand);
+  outline: none;
+}
+
+/* Match the History list's scrollbar treatment. */
+.column::-webkit-scrollbar {
+  width: 6px;
+}
+.column::-webkit-scrollbar-thumb {
+  background-color: var(--color-border);
+  border-radius: 999px;
+}
+.column::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.option {
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 500;
+  padding: var(--space-3) var(--space-1);
+  scroll-snap-align: start;
+  text-align: center;
+  width: 100%;
+}
+
+.option:hover {
+  background-color: var(--color-sunken);
+}
+
+.selected,
+.selected:hover {
+  background-color: var(--color-brand);
+  color: var(--color-surface);
+  font-weight: 600;
+}
+
+/* The AM/PM column needs far less room than hours or minutes. */
+.periodColumn {
+  flex: 0 0 74px;
+}
+
+.done {
+  align-self: flex-end;
+  color: var(--color-brand);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  padding: var(--space-1) var(--space-2);
+}
+
+.errorText {
+  color: var(--color-overdue);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .column {
+    scroll-behavior: auto;
+  }
+  .chevron {
+    transition: none;
+  }
+}

@@ -9,6 +9,7 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
+import multer from 'multer';
 
 import authRoutes from './routes/auth.routes.js';
 import motorcycleRoutes from './routes/motorcycle.routes.js';
@@ -16,15 +17,19 @@ import intervalRoutes from './routes/interval.routes.js';
 import workshopRoutes from './routes/workshop.routes.js';
 import serviceRoutes from './routes/service.routes.js';
 import dashboardRoutes from './routes/dashboard.routes.js';
+import { UPLOAD_DIR } from './lib/upload.js';
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 
+// Uploaded invoice photos. Service.invoicePhoto stores "/uploads/<name>".
+app.use('/uploads', express.static(UPLOAD_DIR));
+
 /*
  * Liveness probe. Not part of the original spec — added so the client/server
- * split can be verified end-to-end before any real handler exists.
+ * split can be verified end-to-end.
  */
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', uptime: process.uptime() });
@@ -45,8 +50,32 @@ app.use((req, res) => {
 // Error handler. Express 5 forwards rejected async handlers here automatically.
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
-  console.error(err);
-  res.status(err.status ?? 500).json({ error: err.message ?? 'Internal server error' });
+  // Multer surfaces upload problems as MulterError — these are client errors
+  // (file too large, wrong field name), not server faults.
+  if (err instanceof multer.MulterError) {
+    const message =
+      err.code === 'LIMIT_FILE_SIZE'
+        ? 'Invoice photo is too large (max 8 MB)'
+        : `Upload failed: ${err.message}`;
+    return res.status(400).json({ error: message });
+  }
+
+  // Prisma constraint violations that slipped past an explicit check.
+  if (err?.code === 'P2002') {
+    return res.status(409).json({ error: 'That value is already taken' });
+  }
+  if (err?.code === 'P2003') {
+    return res.status(409).json({
+      error: 'This record is still referenced by another record and cannot be deleted',
+    });
+  }
+  if (err?.code === 'P2025') {
+    return res.status(404).json({ error: 'Record not found' });
+  }
+
+  const status = err.status ?? 500;
+  if (status >= 500) console.error(err);
+  return res.status(status).json({ error: err.message ?? 'Internal server error' });
 });
 
 const PORT = process.env.PORT ?? 3000;

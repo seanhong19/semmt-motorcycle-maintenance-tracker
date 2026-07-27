@@ -1,14 +1,35 @@
 /*
- * Screen 6 · History. Desktop is a 400px list pane + detail pane (L6348);
- * tablet shows the list only (L6945 — the export never designed a tablet
- * detail pane, flagged in the report); mobile is list -> full-screen detail.
+ * Screen 6 · History. Desktop is a list pane + detail pane; tablet shows the
+ * list only (the design never gave tablet a detail pane — it reuses the mobile
+ * full-screen detail instead); mobile is list -> full-screen detail.
  */
 
+/*
+ * The visit list scrolls independently of the page so the header and the
+ * detail pane stay put with a long history.
+ */
 .list {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: var(--space-1);
   width: 100%;
+}
+
+/* Keep the scrollbar from crowding the cards. */
+.list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.list::-webkit-scrollbar-thumb {
+  background-color: var(--color-border);
+  border-radius: 999px;
+}
+
+.list::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 .detailPane {
@@ -26,6 +47,11 @@
   }
 }
 
+/*
+ * The detail pane is no longer rendered when nothing is selected, so there is
+ * no "choose a record" placeholder. This remains for the mobile panel's
+ * "record no longer exists" message.
+ */
 .placeholder {
   color: var(--color-text-muted);
   font-family: var(--font-ui);
@@ -37,5 +63,13 @@
   flex: 1 1 auto;
   flex-direction: column;
   min-height: 0;
+  width: 100%;
+}
+
+.filterRow {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-4);
   width: 100%;
 }

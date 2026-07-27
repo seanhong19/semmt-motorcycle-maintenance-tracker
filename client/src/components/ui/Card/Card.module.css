@@ -38,7 +38,25 @@
   padding: var(--space-2) var(--space-9);
 }
 
+/*
+ * Row list: children sit flush against each other and are separated by their
+ * own dividers, so the card contributes no gap of its own.
+ */
+.tight {
+  gap: 0;
+  padding: var(--space-7);
+}
+
 .interactive {
   cursor: pointer;
   text-align: left;
+}
+
+/*
+ * List-item shell around a linked card, so a <ul> keeps real <li> children
+ * while the card itself stays the anchor. Carries no visuals of its own.
+ */
+.wrapper {
+  display: flex;
+  width: 100%;
 }

@@ -5,13 +5,28 @@
 
 .list {
   display: grid;
-  gap: var(--space-7);
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--space-9) var(--space-10);
   width: 100%;
 }
 
-.single {
+/*
+ * Fixed column counts, not `auto-fit`. The Profile reference shows personal
+ * details in exactly two columns (First/Last, Email/Contact, Birthdate/
+ * Location); an auto-fit track produced three at the 720px content width,
+ * which broke the intended pairing.
+ */
+.oneCol {
   grid-template-columns: 1fr;
+}
+
+.twoCol {
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 640px) {
+  .twoCol {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 .pair {
@@ -38,7 +53,13 @@
   overflow-wrap: anywhere;
 }
 
-/* Numeric values (mileage, deltas, dates) use the mono face, as exported. */
+/* Lighter treatment used by the Profile reference. */
+.valueNormal {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+/* Numeric values (mileage, deltas, dates, contact) use the mono face. */
 .mono {
   font-family: var(--font-mono);
 }

@@ -60,3 +60,40 @@
   object-fit: cover;
   width: auto;
 }
+
+/* The zone is now an interactive control, not a static illustration. */
+.zone {
+  cursor: pointer;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.dragging {
+  background-color: var(--color-brand-tint);
+  border-color: var(--color-brand);
+}
+
+.zoneError {
+  border-color: var(--color-overdue);
+}
+
+.input {
+  display: none;
+}
+
+.remove {
+  align-items: center;
+  align-self: flex-start;
+  color: var(--color-text-muted);
+  display: inline-flex;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  gap: var(--space-1);
+}
+
+.errorText {
+  color: var(--color-overdue);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+}

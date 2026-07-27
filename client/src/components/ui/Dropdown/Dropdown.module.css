@@ -1,0 +1,162 @@
+/*
+ * Dropdown list, themed to match TimePicker.
+ *
+ * Every value here is lifted from TimePicker.module.css rather than re-picked:
+ * the panel is its `.column` (surface fill, 1px border, radius-md, 4px inset,
+ * 6px scrollbar) and the rows are its `.option` (sunken on hover, brand teal
+ * when selected, surface-coloured text on top). The only additions are the
+ * shared `.trigger`, which is already identical to Field's `.box`, and a muted
+ * mono `.optionHint` for the trailing plate number / dial code.
+ */
+
+/* ── Trigger ──────────────────────────────────────────────────────────── */
+
+.trigger {
+  align-items: center;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-3);
+  justify-content: space-between;
+  padding: 11px 12px;
+  text-align: left;
+  width: 100%;
+}
+
+.trigger:focus-visible {
+  border-color: var(--color-brand);
+  outline: none;
+}
+
+.triggerOpen {
+  border-color: var(--color-brand);
+}
+
+.triggerError {
+  border-color: var(--color-overdue);
+}
+
+.trigger:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.value {
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 400;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Matches the native placeholder <option>, which rendered muted. */
+.placeholder {
+  color: var(--color-text-muted);
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.chevron {
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+/* ── Panel ────────────────────────────────────────────────────────────── */
+
+/*
+ * Portalled to <body> and positioned from JS, so it escapes the drawer's
+ * `overflow-y: auto` instead of being clipped by it. Only the visual treatment
+ * lives here; top/left/width/max-height are set by Dropdown.jsx.
+ */
+.panel {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  list-style: none;
+  margin: 0;
+  max-width: min(360px, calc(100vw - 16px));
+  overflow-y: auto;
+  padding: var(--space-1);
+  position: fixed;
+  z-index: 60;
+}
+
+/* Same scrollbar treatment as the TimePicker columns and the History list. */
+.panel::-webkit-scrollbar {
+  width: 6px;
+}
+.panel::-webkit-scrollbar-thumb {
+  background-color: var(--color-border);
+  border-radius: 999px;
+}
+.panel::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.option {
+  align-items: baseline;
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: row;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 500;
+  gap: var(--space-3);
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+}
+
+/*
+ * Keyboard and pointer share one highlight: onMouseEnter sets the active index,
+ * so there is never a hover row and a separate arrow-key row fighting for
+ * attention the way there would be with a plain :hover rule.
+ */
+.active {
+  background-color: var(--color-sunken);
+}
+
+.selected,
+.selected.active {
+  background-color: var(--color-brand);
+  color: var(--color-surface);
+  font-weight: 600;
+}
+
+.optionLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.optionHint {
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.selected .optionHint {
+  color: var(--color-brand-tint);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+}
