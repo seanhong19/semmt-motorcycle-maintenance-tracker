@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import AvatarPicker from '../../components/ui/AvatarPicker/AvatarPicker';
 import Button from '../../components/ui/Button/Button';
 import ErrorState from '../../components/ui/ErrorState/ErrorState';
 import { PhoneField, TextField } from '../../components/ui/Field/Field';
@@ -37,6 +38,13 @@ export default function EditProfilePanel() {
     location: user?.location ?? '',
   });
   const [dial, setDial] = useState(initialPhone.dial);
+  /*
+   * Held separately from `form` because it is not a text input, and compared
+   * against the original on save so an untouched photo is not re-sent — the
+   * data URI is ~25 KB and would ride along with every name change.
+   */
+  const initialPhoto = user?.profilePicture ?? null;
+  const [photo, setPhoto] = useState(initialPhoto);
   const [errors, setErrors] = useState({});
   const [saveError, setSaveError] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -71,6 +79,9 @@ export default function EditProfilePanel() {
         userName: form.userName.trim(),
         userContact: `${dial} ${form.contactNumber.trim()}`,
         location: form.location.trim() || null,
+        // Omitted entirely when unchanged; the server reads `undefined` as
+        // "leave it alone" and `null` as "clear it".
+        ...(photo !== initialPhoto ? { profilePicture: photo } : {}),
       });
       setUser(updated);
       close();
@@ -84,6 +95,12 @@ export default function EditProfilePanel() {
   const body = (
     <form className={styles.form} onSubmit={onSubmit} noValidate>
       {saveError && <ErrorState error={saveError} title="Could not save profile" />}
+
+      <AvatarPicker
+        value={photo}
+        onChange={setPhoto}
+        hint="Shown on your profile and in the sidebar."
+      />
 
       <TextField
         label="First name" value={form.firstName}

@@ -19,6 +19,9 @@ const router = Router();
 
 const BCRYPT_ROUNDS = 12;
 const TOKEN_TTL = '7d';
+/* The client sends a 256px JPEG data URI (~25 KB); express.json's 100 KB
+ * default is the outer bound, this is the column's. */
+const MAX_PICTURE_CHARS = 80_000;
 
 function signToken(userId) {
   const secret = process.env.JWT_SECRET;
@@ -57,7 +60,7 @@ router.post('/register', async (req, res) => {
    * a file upload with. Cap it anyway so a crafted request can't push megabytes
    * into the column — express.json's own 100 KB default is the outer bound.
    */
-  if (profilePicture && String(profilePicture).length > 80_000) {
+  if (profilePicture && String(profilePicture).length > MAX_PICTURE_CHARS) {
     throw badRequest('Profile picture is too large');
   }
 
@@ -114,7 +117,14 @@ router.patch('/me', requireAuth, async (req, res) => {
   if (userName !== undefined) data.userName = String(userName).trim();
   if (userContact !== undefined) data.userContact = String(userContact).trim();
   if (location !== undefined) data.location = location?.trim() || null;
-  if (profilePicture !== undefined) data.profilePicture = profilePicture || null;
+  if (profilePicture !== undefined) {
+    // Same cap /register applies. Edit profile can now send a picture too, so
+    // this path needed the guard as well.
+    if (profilePicture && String(profilePicture).length > MAX_PICTURE_CHARS) {
+      throw badRequest('Profile picture is too large');
+    }
+    data.profilePicture = profilePicture || null;
+  }
 
   if (Object.keys(data).length === 0) throw badRequest('No fields to update');
 

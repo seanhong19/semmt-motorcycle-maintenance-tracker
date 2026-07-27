@@ -85,75 +85,10 @@
   line-height: 18px;
 }
 
-/* ── Profile picture block (register only) ────────────────────────────── */
-.photoBlock {
-  align-items: center;
-  display: flex;
-  flex-direction: row;
-  gap: var(--space-7);
-  width: 100%;
-}
-
-/* Empty well with a camera glyph, replaced by the preview once chosen. */
-.photoWell {
-  align-items: center;
-  background-color: var(--color-sunken);
-  border: 1px solid var(--color-border);
-  border-radius: 50%;
-  color: var(--color-text-muted);
-  display: flex;
-  flex-shrink: 0;
-  height: 72px;
-  justify-content: center;
-  overflow: hidden;
-  width: 72px;
-}
-
-.photoPreview {
-  height: 100%;
-  object-fit: cover;
-  width: 100%;
-}
-
-.photoText {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  min-width: 0;
-}
-
-.photoLabel {
-  color: var(--color-text);
-  font-family: var(--font-ui);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.photoHint {
-  color: var(--color-text-muted);
-  font-family: var(--font-ui);
-  font-size: 12px;
-  line-height: 16px;
-}
-
-.photoInput {
-  display: none;
-}
-
-.photoActions {
-  align-items: center;
-  display: flex;
-  flex-direction: row;
-  gap: var(--space-4);
-  margin-top: 2px;
-}
-
-.photoRemove {
-  color: var(--color-text-muted);
-  font-family: var(--font-ui);
-  font-size: 12px;
-  font-weight: 500;
-}
+/*
+ * The profile picture block now lives in components/ui/AvatarPicker, since Edit
+ * profile uses the same control.
+ */
 
 .form {
   display: flex;
