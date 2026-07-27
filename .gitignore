@@ -25,4 +25,7 @@ dist-ssr
 
 .env
 
-/src/generated/prisma
+# Unanchored so it matches at any depth (e.g. server/src/generated/prisma).
+# The current generator is prisma-client-js, which emits into node_modules,
+# but this stays in case the generator is switched.
+src/generated/prisma
