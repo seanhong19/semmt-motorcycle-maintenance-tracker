@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
+import useDocumentTitle from './hooks/useDocumentTitle';
 import AppShell from './components/layout/AppShell/AppShell';
 import ProtectedRoute from './components/layout/ProtectedRoute/ProtectedRoute';
 import LoginPage from './pages/auth/LoginPage';
@@ -27,6 +28,9 @@ import WorkshopsPage from './pages/WorkshopsPage';
  * rather than inventing a dialog.
  */
 export default function App() {
+  // Names the browser tab from the current path — see hooks/useDocumentTitle.
+  useDocumentTitle();
+
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
