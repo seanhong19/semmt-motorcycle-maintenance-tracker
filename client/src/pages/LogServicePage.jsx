@@ -1,23 +1,23 @@
-import { useCallback, useState } from 'react';
-import { Plus } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import Button from '../components/ui/Button/Button';
-import EmptyState from '../components/ui/EmptyState/EmptyState';
-import ErrorState from '../components/ui/ErrorState/ErrorState';
-import FileDropZone from '../components/ui/FileDropZone/FileDropZone';
-import Spinner from '../components/ui/Spinner/Spinner';
+import { useCallback, useState } from "react";
+import { Plus } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import Button from "../components/ui/Button/Button";
+import EmptyState from "../components/ui/EmptyState/EmptyState";
+import ErrorState from "../components/ui/ErrorState/ErrorState";
+import FileDropZone from "../components/ui/FileDropZone/FileDropZone";
+import Spinner from "../components/ui/Spinner/Spinner";
 import {
   SelectField,
   TextField,
   TextareaField,
-} from '../components/ui/Field/Field';
-import MobileAppBar from '../components/layout/MobileAppBar/MobileAppBar';
-import PageContent from '../components/layout/PageContent/PageContent';
-import PageHeader from '../components/layout/PageHeader/PageHeader';
-import { useBreakpoint } from '../hooks/useBreakpoint';
-import useApi from '../hooks/useApi';
-import api from '../lib/api';
-import styles from './LogServicePage.module.css';
+} from "../components/ui/Field/Field";
+import MobileAppBar from "../components/layout/MobileAppBar/MobileAppBar";
+import PageContent from "../components/layout/PageContent/PageContent";
+import PageHeader from "../components/layout/PageHeader/PageHeader";
+import { useBreakpoint } from "../hooks/useBreakpoint";
+import useApi from "../hooks/useApi";
+import api from "../lib/api";
+import styles from "./LogServicePage.module.css";
 
 /*
  * Screen 5 · Log Service — POST /api/services.
@@ -31,16 +31,20 @@ const today = () => new Date().toISOString().slice(0, 10);
 export default function LogServicePage() {
   const breakpoint = useBreakpoint();
   const navigate = useNavigate();
-  const isMobile = breakpoint === 'mobile';
+  const isMobile = breakpoint === "mobile";
 
-  const bikesFetcher = useCallback(() => api.get('/motorcycles'), []);
-  const shopsFetcher = useCallback(() => api.get('/workshops'), []);
+  const bikesFetcher = useCallback(() => api.get("/motorcycles"), []);
+  const shopsFetcher = useCallback(() => api.get("/workshops"), []);
   const { data: motorcycles, loading: loadingBikes } = useApi(bikesFetcher);
   const { data: workshops, loading: loadingShops } = useApi(shopsFetcher);
 
   const [form, setForm] = useState({
-    motorcycleId: '', workshopId: '', serviceDate: today(),
-    serviceMileage: '', totalCost: '', notes: '',
+    motorcycleId: "",
+    workshopId: "",
+    serviceDate: today(),
+    serviceMileage: "",
+    totalCost: "",
+    notes: "",
   });
   const [file, setFile] = useState(null);
   const [errors, setErrors] = useState({});
@@ -54,14 +58,15 @@ export default function LogServicePage() {
 
   function validate() {
     const next = {};
-    if (!form.motorcycleId) next.motorcycleId = 'Choose a motorcycle';
-    if (!form.workshopId) next.workshopId = 'Choose a workshop';
-    if (!form.serviceDate) next.serviceDate = 'Required';
-    if (form.serviceMileage === '') next.serviceMileage = 'Required';
-    else if (!/^\d+$/.test(form.serviceMileage)) next.serviceMileage = 'Whole number only';
-    if (form.totalCost === '') next.totalCost = 'Required';
+    if (!form.motorcycleId) next.motorcycleId = "Choose a motorcycle";
+    if (!form.workshopId) next.workshopId = "Choose a workshop";
+    if (!form.serviceDate) next.serviceDate = "Required";
+    if (form.serviceMileage === "") next.serviceMileage = "Required";
+    else if (!/^\d+$/.test(form.serviceMileage))
+      next.serviceMileage = "Whole number only";
+    if (form.totalCost === "") next.totalCost = "Required";
     else if (!/^\d+(\.\d{1,2})?$/.test(form.totalCost)) {
-      next.totalCost = 'e.g. 182.50';
+      next.totalCost = "e.g. 182.50";
     }
     setErrors(next);
     return Object.keys(next).length === 0;
@@ -77,12 +82,12 @@ export default function LogServicePage() {
       if (file) {
         const fd = new FormData();
         Object.entries(form).forEach(([k, v]) => fd.append(k, v));
-        fd.append('invoicePhoto', file);
-        await api.postForm('/services', fd);
+        fd.append("invoicePhoto", file);
+        await api.postForm("/services", fd);
       } else {
-        await api.post('/services', form);
+        await api.post("/services", form);
       }
-      navigate('/history');
+      navigate("/history");
     } catch (err) {
       setSaveError(err);
     } finally {
@@ -97,18 +102,22 @@ export default function LogServicePage() {
     !loading && (!motorcycles?.length || !workshops?.length) ? (
       <EmptyState
         icon={Plus}
-        title={!motorcycles?.length ? 'Add a motorcycle first' : 'Add a workshop first'}
+        title={
+          !motorcycles?.length
+            ? "Add a motorcycle first"
+            : "Add a workshop first"
+        }
         body={
           !motorcycles?.length
-            ? 'A service record has to be attached to one of your motorcycles.'
-            : 'A service record has to be attached to one of your workshops.'
+            ? "A service record has to be attached to one of your motorcycles."
+            : "A service record has to be attached to one of your workshops."
         }
         action={
           <Button
             variant="primary"
-            to={!motorcycles?.length ? '/motorcycles/new' : '/workshops/new'}
+            to={!motorcycles?.length ? "/motorcycles/new" : "/workshops/new"}
           >
-            {!motorcycles?.length ? 'Add motorcycle' : 'Add workshop'}
+            {!motorcycles?.length ? "Add motorcycle" : "Add workshop"}
           </Button>
         }
       />
@@ -125,7 +134,7 @@ export default function LogServicePage() {
         form="log-service-form"
         disabled={saving || Boolean(blocker)}
       >
-        {saving ? 'Saving…' : 'Save record'}
+        {saving ? "Saving…" : "Save record"}
       </Button>
     </div>
   );
@@ -141,25 +150,37 @@ export default function LogServicePage() {
       onSubmit={onSubmit}
       noValidate
     >
-      {saveError && <ErrorState error={saveError} title="Could not save record" />}
+      {saveError && (
+        <ErrorState error={saveError} title="Could not save record" />
+      )}
 
       <SelectField
-        label="Motorcycle" name="motorcycleId" placeholder="Select a motorcycle"
-        value={form.motorcycleId} onChange={set('motorcycleId')}
+        label="Motorcycle"
+        name="motorcycleId"
+        placeholder="Select a motorcycle"
+        value={form.motorcycleId}
+        onChange={set("motorcycleId")}
         error={errors.motorcycleId}
         options={motorcycles.map((m) => ({
           value: m.id,
           label: `${m.motorcycleType} · ${m.plateNumber}`,
         }))}
       />
-      <Button variant="tertiary" className={styles.addLink} to="/motorcycles/new">
+      <Button
+        variant="tertiary"
+        className={styles.addLink}
+        to="/motorcycles/new"
+      >
         <Plus size={16} aria-hidden="true" />
         Add new motorcycle
       </Button>
 
       <SelectField
-        label="Workshop" name="workshopId" placeholder="Select a workshop"
-        value={form.workshopId} onChange={set('workshopId')}
+        label="Workshop"
+        name="workshopId"
+        placeholder="Select a workshop"
+        value={form.workshopId}
+        onChange={set("workshopId")}
         error={errors.workshopId}
         options={workshops.map((w) => ({
           value: w.id,
@@ -173,30 +194,45 @@ export default function LogServicePage() {
 
       <div className={styles.row}>
         <TextField
-          label="Service date" type="date" name="serviceDate" mono
-          value={form.serviceDate} onChange={set('serviceDate')}
+          label="Service date"
+          type="date"
+          name="serviceDate"
+          mono
+          value={form.serviceDate}
+          onChange={set("serviceDate")}
           error={errors.serviceDate}
         />
         <TextField
-          label="Mileage at service" name="serviceMileage" mono
-          inputMode="numeric" placeholder="17900"
-          value={form.serviceMileage} onChange={set('serviceMileage')}
+          label="Mileage at service"
+          name="serviceMileage"
+          mono
+          inputMode="numeric"
+          placeholder="e.g. 17900"
+          value={form.serviceMileage}
+          onChange={set("serviceMileage")}
           error={errors.serviceMileage}
         />
       </div>
 
       {/* totalCost is Decimal(10,2) — kept as a string end to end. */}
       <TextField
-        label="Total cost (RM)" name="totalCost" mono inputMode="decimal"
-        prefix="RM" placeholder="182.50"
-        value={form.totalCost} onChange={set('totalCost')}
+        label="Total cost (RM)"
+        name="totalCost"
+        mono
+        inputMode="decimal"
+        prefix="RM"
+        placeholder="182.50"
+        value={form.totalCost}
+        onChange={set("totalCost")}
         error={errors.totalCost}
       />
 
       <TextareaField
-        label="Notes (optional)" name="notes"
+        label="Notes (optional)"
+        name="notes"
         placeholder="What was done during this visit?"
-        value={form.notes} onChange={set('notes')}
+        value={form.notes}
+        onChange={set("notes")}
       />
 
       <FileDropZone label="Invoice photo" file={file} onChange={setFile} />
