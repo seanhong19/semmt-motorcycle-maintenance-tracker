@@ -6,7 +6,7 @@ import Sidebar from '../Sidebar/Sidebar';
 import TabletTopBar from '../TabletTopBar/TabletTopBar';
 import { NAV_ITEMS } from '../navItems';
 import { useBreakpoint } from '../../../hooks/useBreakpoint';
-import { currentUser } from '../../../mocks/data';
+import useAuth from '../../../hooks/useAuth';
 import styles from './AppShell.module.css';
 
 /*
@@ -24,6 +24,8 @@ export default function AppShell() {
   const breakpoint = useBreakpoint();
   const { pathname } = useLocation();
   const [navOpen, setNavOpen] = useState(false);
+  // The signed-in user, from GET /api/auth/me — no longer a mock fixture.
+  const { user: currentUser } = useAuth();
 
   const showTabBar = breakpoint === 'mobile' && isNavRoute(pathname);
 

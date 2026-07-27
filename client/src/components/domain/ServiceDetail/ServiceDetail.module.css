@@ -7,10 +7,32 @@
   width: 100%;
 }
 
+/* Workshop identity on the left, close button pinned top-right. */
+.headerRow {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-5);
+  justify-content: space-between;
+  width: 100%;
+}
+
 .header {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.close {
+  flex-shrink: 0;
+  /* Pull level with the workshop name's cap height. */
+  margin-top: -4px;
+}
+
+.close:hover {
+  background-color: var(--color-sunken);
+  border-radius: var(--radius-md);
 }
 
 .workshopName {
@@ -18,12 +40,70 @@
   font-family: var(--font-ui);
   font-size: 20px;
   font-weight: 700;
+  margin-bottom: var(--space-1);
 }
 
-.workshopAddress {
+/* Icon + text rows for address, contact and hours. */
+.addressRow {
+  align-items: center;
   color: var(--color-text-muted);
+  display: flex;
+  flex-direction: row;
   font-family: var(--font-ui);
   font-size: 13px;
+  font-weight: 400;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.rowIcon {
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+/* Motorcycle block. */
+.bikeRow {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-5);
+  width: 100%;
+}
+
+.bikeIconWell {
+  align-items: center;
+  background-color: var(--color-brand-tint);
+  border-radius: var(--radius-md);
+  color: var(--color-brand);
+  display: flex;
+  flex-shrink: 0;
+  height: 38px;
+  justify-content: center;
+  width: 38px;
+}
+
+.bikeText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bikeType {
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.bikePlate {
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
   font-weight: 400;
 }
 
@@ -50,30 +130,27 @@
   line-height: 21px;
 }
 
-.total {
-  color: var(--color-text);
-  font-family: var(--font-mono);
-  font-size: 24px;
-  font-weight: 500;
-}
-
-.invoice {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  max-height: 220px;
-  object-fit: cover;
-  width: 100%;
-}
-
-.invoiceHint {
-  color: var(--color-text-muted);
-  font-family: var(--font-ui);
-  font-size: 12px;
-  font-weight: 400;
-}
+/*
+ * The cost now sits in the "This visit" definition list, and the invoice photo
+ * is rendered by the Lightbox component — so the old .total / .invoice /
+ * .invoiceHint rules have gone rather than lingering as dead CSS.
+ */
 
 .muted {
   color: var(--color-text-muted);
   font-family: var(--font-ui);
   font-size: 14px;
+}
+
+/* NEW — no destructive treatment existed in the design. Flagged in the report. */
+.danger {
+  align-self: flex-start;
+  color: var(--color-overdue);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.danger:disabled {
+  opacity: 0.6;
 }

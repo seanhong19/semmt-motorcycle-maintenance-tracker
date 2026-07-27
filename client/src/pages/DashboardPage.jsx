@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Bike } from 'lucide-react';
 import Button from '../components/ui/Button/Button';
 import EmptyState from '../components/ui/EmptyState/EmptyState';
+import ErrorState from '../components/ui/ErrorState/ErrorState';
+import Spinner from '../components/ui/Spinner/Spinner';
 import MileageHero from '../components/domain/MileageHero/MileageHero';
 import MotorcycleSelector from '../components/domain/MotorcycleSelector/MotorcycleSelector';
 import ReminderCard from '../components/domain/ReminderCard/ReminderCard';
@@ -9,43 +11,68 @@ import MobileHeader from '../components/layout/MobileHeader/MobileHeader';
 import PageContent from '../components/layout/PageContent/PageContent';
 import PageHeader from '../components/layout/PageHeader/PageHeader';
 import { useBreakpoint } from '../hooks/useBreakpoint';
-import { buildReminders, summariseReminders } from '../lib/maintenance';
-import {
-  getIntervalsForMotorcycle,
-  motorcycles,
-} from '../mocks/data';
+import useApi from '../hooks/useApi';
+import api from '../lib/api';
 import styles from './DashboardPage.module.css';
 
 /*
- * Screen 7 · Dashboard (artboards L7773 / L8597 / L9294).
+ * Screen 7 · Dashboard — now backed by GET /api/dashboard.
  *
- * Every figure on this page is derived by lib/maintenance from the raw
- * ServiceInterval + Motorcycle records — nothing is a stored display string.
+ * The reminder derivation runs SERVER-side (server/src/lib/maintenance.js) and
+ * arrives pre-computed, so the client no longer recalculates it.
  */
 export default function DashboardPage() {
   const breakpoint = useBreakpoint();
   const isMobile = breakpoint === 'mobile';
-  const [selectedId, setSelectedId] = useState(motorcycles[0]?.id);
+  const [selectedId, setSelectedId] = useState(null);
 
-  const motorcycle =
-    motorcycles.find((m) => m.id === selectedId) ?? motorcycles[0];
+  const fetcher = useCallback(
+    () => api.get(`/dashboard${selectedId ? `?motorcycleId=${selectedId}` : ''}`),
+    [selectedId],
+  );
+  const { data, loading, error, refetch } = useApi(fetcher);
 
-  const reminders = motorcycle
-    ? buildReminders(getIntervalsForMotorcycle(motorcycle.id), motorcycle)
-    : [];
-  const summary = summariseReminders(reminders);
+  const updateMileage = useCallback(
+    async (currentMileage) => {
+      await api.patch(`/motorcycles/${data.motorcycle.id}`, { currentMileage });
+      await refetch();
+    },
+    [data, refetch],
+  );
 
-  // The Dashboard depends on there being at least one bike.
+  if (loading && !data) {
+    return (
+      <PageContent>
+        <Spinner label="Loading your dashboard…" />
+      </PageContent>
+    );
+  }
+
+  if (error) {
+    return (
+      <PageContent>
+        <ErrorState error={error} onRetry={refetch} page />
+      </PageContent>
+    );
+  }
+
+  const { motorcycles = [], motorcycle, reminders = [], summary } = data ?? {};
+
+  // No bikes yet — the first thing a new account sees.
   if (!motorcycle) {
     return (
       <PageContent>
-        {isMobile && <MobileHeader title="Dashboard" />}
+        {isMobile ? (
+          <MobileHeader title="Dashboard" />
+        ) : (
+          <PageHeader title="Dashboard" />
+        )}
         <EmptyState
           icon={Bike}
           title="No motorcycles yet"
           body="Add your bike to start tracking mileage and service reminders."
           action={
-            <Button variant="primary" to="/motorcycles">
+            <Button variant="primary" to="/motorcycles/new">
               Add motorcycle
             </Button>
           }
@@ -65,16 +92,22 @@ export default function DashboardPage() {
   return (
     <PageContent>
       {isMobile ? (
-        <MobileHeader title="Dashboard" />
+        // Log service sits in the header's action slot, top-right beside the
+        // title; the bike selector gets the full width on the row below.
+        <MobileHeader
+          title="Dashboard"
+          action={
+            <Button variant="primary" compact to="/services/new">
+              Log service
+            </Button>
+          }
+        />
       ) : (
         <PageHeader
           title="Dashboard"
           actions={
             <>
               {selector}
-              <Button variant="secondary" brandLabel>
-                Update mileage
-              </Button>
               <Button variant="primary" to="/services/new">
                 Log service
               </Button>
@@ -83,27 +116,18 @@ export default function DashboardPage() {
         />
       )}
 
-      {isMobile && (
-        <div className={styles.headerRow}>
-          {selector}
-          <div className={styles.headerActions}>
-            <Button variant="primary" compact to="/services/new">
-              Log service
-            </Button>
-          </div>
-        </div>
-      )}
+      {isMobile && <div className={styles.headerRow}>{selector}</div>}
 
+      {/*
+        Keyed on the bike + its mileage so the inline editor resets cleanly when
+        either changes, instead of syncing local state in an effect.
+      */}
       <MileageHero
+        key={`${motorcycle.id}:${motorcycle.currentMileage}`}
         motorcycle={motorcycle}
         summary={summary}
-        action={
-          isMobile ? (
-            <Button variant="secondary" brandLabel compact>
-              Update mileage
-            </Button>
-          ) : null
-        }
+        compact={isMobile}
+        onUpdateMileage={updateMileage}
       />
 
       <section className={styles.section}>
@@ -112,20 +136,13 @@ export default function DashboardPage() {
           <p className={styles.sectionSub}>Overdue items shown first</p>
         </div>
 
-        {/*
-          The export drew no empty state for this list — this reuses the one
-          designed empty-state recipe (Workshops Mobile, L4812).
-        */}
         {reminders.length === 0 ? (
           <EmptyState
             icon={Bike}
             title="No service intervals yet"
             body={`Add intervals for your ${motorcycle.motorcycleType} to start getting reminders.`}
             action={
-              <Button
-                variant="primary"
-                to={`/motorcycles/${motorcycle.id}/edit`}
-              >
+              <Button variant="primary" to={`/motorcycles/${motorcycle.id}/edit`}>
                 Add intervals
               </Button>
             }

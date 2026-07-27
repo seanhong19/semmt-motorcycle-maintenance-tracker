@@ -45,6 +45,13 @@ model User {
   location       String?
   profilePicture String?  @map("profile_picture")
 
+  // Notification preferences. Booleans with sensible defaults so existing rows
+  // backfill without a data migration, and a newly registered user is opted in
+  // to the reminders the app exists to deliver.
+  notifyEmail          Boolean @default(true) @map("notify_email")
+  notifyServiceDue     Boolean @default(true) @map("notify_service_due")
+  notifyServiceOverdue Boolean @default(true) @map("notify_service_overdue")
+
   motorcycles Motorcycle[]
   workshops   Workshop[]
 

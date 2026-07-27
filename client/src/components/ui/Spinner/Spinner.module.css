@@ -1,0 +1,50 @@
+/*
+ * NEW SURFACE — the design export contained no loading state of any kind.
+ * Built only from existing tokens (border colour + brand) so it doesn't
+ * introduce anything to the palette.
+ */
+
+.wrap {
+  align-items: center;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-6);
+  justify-content: center;
+  padding: 48px 24px;
+  width: 100%;
+}
+
+.spinner {
+  animation: spin 0.7s linear infinite;
+  border: 2px solid var(--color-border);
+  border-radius: 50%;
+  border-top-color: var(--color-brand);
+  height: 26px;
+  width: 26px;
+}
+
+.label {
+  color: var(--color-text-muted);
+  font-family: var(--font-ui);
+  font-size: 13px;
+}
+
+.inline {
+  display: inline-block;
+  height: 15px;
+  padding: 0;
+  width: 15px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2s;
+  }
+}

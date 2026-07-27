@@ -82,6 +82,17 @@ ol {
   padding: 0;
 }
 
+/*
+ * <dd> carries a 40px `margin-inline-start` by default, which indented every
+ * definition-list value away from its label (Profile details, service record
+ * details). The export drew them flush, so reset it here.
+ */
+dl,
+dt,
+dd {
+  margin: 0;
+}
+
 h1,
 h2,
 h3,

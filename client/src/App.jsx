@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import AppShell from './components/layout/AppShell/AppShell';
+import ProtectedRoute from './components/layout/ProtectedRoute/ProtectedRoute';
 import LoginPage from './pages/auth/LoginPage';
 import RegisterPage from './pages/auth/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
@@ -8,20 +9,22 @@ import LogServicePage from './pages/LogServicePage';
 import MotorcycleEditPanel from './pages/MotorcycleEditPanel';
 import MotorcyclesPage from './pages/MotorcyclesPage';
 import ProfilePage from './pages/ProfilePage';
+import EditProfilePanel from './pages/profile/EditProfilePanel';
+import ChangePasswordPanel from './pages/profile/ChangePasswordPanel';
+import NotificationPrefsPanel from './pages/profile/NotificationPrefsPanel';
 import ServiceDetailPanel from './pages/ServiceDetailPanel';
 import WorkshopEditPanel from './pages/WorkshopEditPanel';
 import WorkshopsPage from './pages/WorkshopsPage';
 
 /*
- * One route per screen, as exported.
+ * One route per screen.
  *
- * Login and Register sit outside AppShell — their artboards have no navigation
- * chrome at all. Everything else is nested under the shell, which picks the
- * Sidebar / TopBar / BottomTabBar tier.
+ * Login and Register sit outside the shell — their artboards have no nav
+ * chrome. Everything else is behind ProtectedRoute, then AppShell.
  *
- * The Edit and Detail routes are nested children rather than component state,
- * so they are deep-linkable and back-button friendly. Each renders as a right
- * rail on desktop and a full screen below it, matching both artboard sets.
+ * "new" and "edit" share a panel component; the design defined an Edit Drawer
+ * but no create surface and no modal anywhere, so create reuses the drawer
+ * rather than inventing a dialog.
  */
 export default function App() {
   return (
@@ -29,24 +32,32 @@ export default function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
 
-      <Route element={<AppShell />}>
-        <Route path="/dashboard" element={<DashboardPage />} />
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AppShell />}>
+          <Route path="/dashboard" element={<DashboardPage />} />
 
-        <Route path="/motorcycles" element={<MotorcyclesPage />}>
-          <Route path=":id/edit" element={<MotorcycleEditPanel />} />
+          <Route path="/motorcycles" element={<MotorcyclesPage />}>
+            <Route path="new" element={<MotorcycleEditPanel />} />
+            <Route path=":id/edit" element={<MotorcycleEditPanel />} />
+          </Route>
+
+          <Route path="/workshops" element={<WorkshopsPage />}>
+            <Route path="new" element={<WorkshopEditPanel />} />
+            <Route path=":id/edit" element={<WorkshopEditPanel />} />
+          </Route>
+
+          <Route path="/services/new" element={<LogServicePage />} />
+
+          <Route path="/history" element={<HistoryPage />}>
+            <Route path=":id" element={<ServiceDetailPanel />} />
+          </Route>
+
+          <Route path="/profile" element={<ProfilePage />}>
+            <Route path="edit" element={<EditProfilePanel />} />
+            <Route path="password" element={<ChangePasswordPanel />} />
+            <Route path="notifications" element={<NotificationPrefsPanel />} />
+          </Route>
         </Route>
-
-        <Route path="/workshops" element={<WorkshopsPage />}>
-          <Route path=":id/edit" element={<WorkshopEditPanel />} />
-        </Route>
-
-        <Route path="/services/new" element={<LogServicePage />} />
-
-        <Route path="/history" element={<HistoryPage />}>
-          <Route path=":id" element={<ServiceDetailPanel />} />
-        </Route>
-
-        <Route path="/profile" element={<ProfilePage />} />
       </Route>
 
       <Route path="/" element={<Navigate to="/dashboard" replace />} />

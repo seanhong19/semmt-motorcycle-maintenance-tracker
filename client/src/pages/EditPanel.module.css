@@ -47,3 +47,47 @@
   font-size: 14px;
   padding: var(--space-10);
 }
+
+.hint {
+  color: var(--color-text-muted);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.rowGroup {
+  width: 100%;
+}
+
+/* Two controls side by side — the working-hours day and time pairs. */
+.pairRow {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+}
+
+/* Uses the existing OK green rather than introducing a colour. */
+.success {
+  background-color: var(--color-ok-bg);
+  border: 1px solid var(--color-ok);
+  border-radius: var(--radius-md);
+  color: var(--color-ok);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  padding: var(--space-5) var(--space-6);
+}
+
+/*
+ * NEW — the export defined no destructive treatment at all (#A6402F was
+ * reserved for the Overdue chip) and no delete affordance existed anywhere.
+ * Delete is needed now that records are real. Flagged in the report.
+ */
+.danger {
+  align-self: flex-start;
+  color: var(--color-overdue);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
+}

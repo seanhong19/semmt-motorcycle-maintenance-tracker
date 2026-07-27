@@ -1,3 +1,11 @@
+/*
+ * Screen 8 · Profile — laid out to match the reference screenshots.
+ *
+ * Identity card: avatar left, name / @handle / pinned location stacked beside
+ * it, MEMBER SINCE pinned right. Then "Personal details" as a two-column grid
+ * (one column on mobile), then the "Account" rows.
+ */
+
 .identity {
   align-items: center;
   display: flex;
@@ -9,7 +17,7 @@
 .identityText {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 2px;
   min-width: 0;
 }
 
@@ -18,20 +26,26 @@
   font-family: var(--font-ui);
   font-size: 20px;
   font-weight: 700;
+  line-height: 1.25;
 }
 
 .handle {
   color: var(--color-text-muted);
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 400;
 }
 
 .location {
+  align-items: center;
   color: var(--color-text-muted);
+  display: flex;
+  flex-direction: row;
   font-family: var(--font-ui);
   font-size: 13px;
   font-weight: 400;
+  gap: var(--space-2);
+  margin-top: 1px;
 }
 
 .memberSince {
@@ -45,33 +59,41 @@
 .memberLabel {
   color: var(--color-text-muted);
   font-family: var(--font-ui);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.8px;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .memberValue {
   color: var(--color-text);
   font-family: var(--font-mono);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
+  white-space: nowrap;
 }
 
+/* ── Sections ─────────────────────────────────────────────── */
 .section {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--space-5);
   width: 100%;
 }
 
+/*
+ * Section headings sit noticeably below the page title and the identity name —
+ * closer to body size than to a heading, per the reference.
+ */
 .sectionTitle {
   color: var(--color-text);
   font-family: var(--font-ui);
-  font-size: 17px;
+  font-size: 14px;
   font-weight: 600;
 }
 
+/* ── Account rows ─────────────────────────────────────────── */
 .accountRow {
   align-items: center;
   color: var(--color-text);
@@ -82,8 +104,15 @@
   font-weight: 400;
   gap: var(--space-5);
   justify-content: space-between;
-  padding: var(--space-6) 0;
+  /* ~45px tall, matching the row pitch in the reference. */
+  padding: 14px var(--space-3);
+  text-align: left;
   width: 100%;
+}
+
+.accountRow:hover {
+  background-color: var(--color-sunken);
+  border-radius: var(--radius-md);
 }
 
 .rowLabel {
@@ -95,9 +124,29 @@
 
 .rowIcon {
   color: var(--color-text-muted);
+  flex-shrink: 0;
 }
 
 .chevron {
   color: var(--color-text-muted);
   flex-shrink: 0;
+}
+
+.rowGroup {
+  width: 100%;
+}
+
+/* ── Mobile ───────────────────────────────────────────────── */
+@media (max-width: 833px) {
+  .identity {
+    gap: var(--space-7);
+  }
+
+  /*
+   * The reference stacks MEMBER SINCE under the name block on mobile rather
+   * than squeezing it against the right edge.
+   */
+  .memberSince {
+    display: none;
+  }
 }

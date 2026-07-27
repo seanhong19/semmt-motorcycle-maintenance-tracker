@@ -1,4 +1,5 @@
-import { ChevronsUpDown } from 'lucide-react';
+import { Bike, ChevronsUpDown } from 'lucide-react';
+import Dropdown from '../../ui/Dropdown/Dropdown';
 import styles from './MotorcycleSelector.module.css';
 
 /**
@@ -7,7 +8,7 @@ import styles from './MotorcycleSelector.module.css';
  * @param {function} onChange   receives the new motorcycle id
  */
 export default function MotorcycleSelector({
-  motorcycles,
+  motorcycles = [],
   selectedId,
   onChange,
 }) {
@@ -17,25 +18,40 @@ export default function MotorcycleSelector({
   if (!selected) return null;
 
   return (
-    <div className={styles.selector}>
-      <span className={styles.text}>
-        <span className={styles.type}>{selected.motorcycleType}</span>
-        <span className={styles.plate}>{selected.plateNumber}</span>
-      </span>
-      <ChevronsUpDown size={16} className={styles.chevron} aria-hidden="true" />
-
-      <select
-        className={styles.nativeSelect}
-        value={selected.id}
-        onChange={(event) => onChange(event.target.value)}
-        aria-label="Select motorcycle"
-      >
-        {motorcycles.map((motorcycle) => (
-          <option key={motorcycle.id} value={motorcycle.id}>
-            {motorcycle.motorcycleType} · {motorcycle.plateNumber}
-          </option>
-        ))}
-      </select>
-    </div>
+    /*
+     * `bare` because this trigger is not the standard field box — it is the
+     * dashboard's drawn control, with the bike icon and the type stacked over
+     * the plate. Only the panel comes from Dropdown, which is the point: the
+     * open list now matches the TimePicker like every other dropdown.
+     */
+    <Dropdown
+      bare
+      triggerClassName={styles.selector}
+      label="Select motorcycle"
+      value={selected.id}
+      onChange={onChange}
+      options={motorcycles.map((m) => ({
+        value: m.id,
+        label: m.motorcycleType,
+        hint: m.plateNumber,
+      }))}
+    >
+      {() => (
+        <>
+          <span className={styles.lead}>
+            <Bike size={18} className={styles.icon} aria-hidden="true" />
+            <span className={styles.text}>
+              <span className={styles.type}>{selected.motorcycleType}</span>
+              <span className={styles.plate}>{selected.plateNumber}</span>
+            </span>
+          </span>
+          <ChevronsUpDown
+            size={16}
+            className={styles.chevron}
+            aria-hidden="true"
+          />
+        </>
+      )}
+    </Dropdown>
   );
 }

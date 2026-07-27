@@ -36,7 +36,8 @@
 }
 
 .kmCol {
-  flex: 0 0 96px;
+  flex: 0 0 84px;
+  min-width: 0;
 }
 
 /* Spacer matching the 40x40 delete button so headers line up with rows. */
@@ -75,4 +76,12 @@
   font-family: var(--font-ui);
   font-size: 13px;
   padding: var(--space-3) 0;
+}
+
+/* Draft-mode note: intervals staged locally until the motorcycle is created. */
+.note {
+  color: var(--color-text-muted);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 16px;
 }

@@ -1,0 +1,82 @@
+/*
+ * Confirmation dialog.
+ *
+ * The design export defined no modal of any kind — this and the Lightbox are
+ * the only two. Built from existing tokens: the scrim is --color-text at 72%,
+ * matching the Lightbox so the app has one overlay treatment, not two.
+ */
+
+.overlay {
+  align-items: center;
+  background-color: rgba(42, 40, 35, 0.72); /* --color-text @ 72% */
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: var(--space-9);
+  position: fixed;
+  z-index: 70; /* above the lightbox (60) and tablet nav drawer (40) */
+}
+
+.dialog {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: 380px;
+  padding: var(--space-10);
+  width: 100%;
+}
+
+.iconWell {
+  align-items: center;
+  background-color: var(--color-sunken);
+  border-radius: 50%;
+  color: var(--color-text-muted);
+  display: flex;
+  flex-shrink: 0;
+  height: 44px;
+  justify-content: center;
+  width: 44px;
+}
+
+.iconWellDestructive {
+  background-color: var(--color-overdue-bg);
+  color: var(--color-overdue);
+}
+
+.title {
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.body {
+  color: var(--color-text-muted);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.actions {
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.actions > * {
+  flex: 1 1 0;
+}
+
+/*
+ * Destructive confirm. Uses the existing overdue red, which the palette
+ * otherwise reserves for the Overdue status chip — flagged in the report.
+ */
+.destructive {
+  background-color: var(--color-overdue);
+  color: var(--color-surface);
+}

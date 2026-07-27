@@ -70,17 +70,11 @@
   flex-shrink: 0;
 }
 
-/* `Sel Box` — select adds a trailing chevron and pushes it right. */
-.select {
-  appearance: none;
-  cursor: pointer;
-}
-
-.chevron {
-  color: var(--color-text-muted);
-  flex-shrink: 0;
-  pointer-events: none;
-}
+/*
+ * `Sel Box` is now rendered by Dropdown, which owns its own trigger recipe —
+ * identical to `.box` above, plus the chevron. Nothing select-specific is
+ * needed here any more.
+ */
 
 /* `Notes Box` — 112px tall, 12px padding. */
 .textareaBox {
@@ -100,4 +94,45 @@
   color: var(--color-text-muted);
   display: inline-flex;
   align-items: center;
+}
+
+/*
+ * NEW — the export defined no validation state. Reuses the existing overdue
+ * red rather than introducing a colour. Flagged in the report.
+ */
+.boxError,
+.boxError:focus-within {
+  border-color: var(--color-overdue);
+}
+
+.errorText {
+  color: var(--color-overdue);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* ── Phone field: [dial code ▾][number] under one label ───────────────── */
+.phoneRow {
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+/*
+ * Narrow trigger showing only the dial code. The panel is free to be wider than
+ * this (`panelWidth="auto"`) so the open list can spell out country names while
+ * the closed control stays compact.
+ */
+.dialTrigger {
+  flex: 0 0 96px;
+  /* A flex item's default `min-width: auto` would let a long option name push
+     this past its 96px basis; the trigger must stay fixed beside the number. */
+  min-width: 0;
+}
+
+.numberBox {
+  flex: 1 1 0;
+  min-width: 0;
 }

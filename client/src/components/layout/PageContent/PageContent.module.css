@@ -35,3 +35,20 @@
 .narrow {
   max-width: 720px;
 }
+
+/*
+ * Centre a capped-width column in the available space. Without this a `narrow`
+ * page hugs the left edge, which looks off-balance for a standalone form.
+ */
+.center {
+  margin-inline: auto;
+}
+
+/*
+ * Hand scrolling to a child instead. Used by History so its visit list scrolls
+ * under a pinned header rather than the whole page scrolling.
+ */
+.fill {
+  min-height: 0;
+  overflow: hidden;
+}
