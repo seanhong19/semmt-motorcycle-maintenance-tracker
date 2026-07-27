@@ -1,15 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="SEMMT">
-  <!--
-    The app's own brand mark: the teal badge from components/ui/Brand with the
-    same lucide "wrench" glyph inside it. Colours are the design tokens
-    verbatim — --color-brand for the tile, --color-surface for the wrench.
-    (This replaces the purple #863bff artwork left over from the Vite template,
-    which had nothing to do with SEMMT.)
-
-    Kept as SVG rather than a bitmap so it stays crisp at every size a browser
-    asks for. The stroke is heavier than the in-app icon because a hairline
-    disappears entirely at 16px.
-  -->
+  <title>SEMMT</title>
   <rect width="64" height="64" rx="14" fill="#2c5f6f"/>
   <g transform="translate(13.6 13.6) scale(1.53)"
      fill="none" stroke="#fbf9f3" stroke-width="2.2"
