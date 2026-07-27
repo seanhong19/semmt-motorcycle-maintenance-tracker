@@ -17,7 +17,10 @@ import intervalRoutes from './routes/interval.routes.js';
 import workshopRoutes from './routes/workshop.routes.js';
 import serviceRoutes from './routes/service.routes.js';
 import dashboardRoutes from './routes/dashboard.routes.js';
+import notificationRoutes from './routes/notification.routes.js';
 import { UPLOAD_DIR } from './lib/upload.js';
+import { verifyMailer } from './lib/mailer.js';
+import startScheduler from './scheduler.js';
 
 const app = express();
 
@@ -41,6 +44,7 @@ app.use('/api/intervals', intervalRoutes);
 app.use('/api/workshops', workshopRoutes);
 app.use('/api/services', serviceRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 // Unmatched routes.
 app.use((req, res) => {
@@ -80,8 +84,25 @@ app.use((err, req, res, next) => {
 
 const PORT = process.env.PORT ?? 3000;
 
-app.listen(PORT, () => {
+app.listen(PORT, async () => {
   console.log(`SEMMT API listening on http://localhost:${PORT}`);
+
+  /*
+   * Report the mail setup at boot rather than at the first send. A bad refresh
+   * token otherwise stays invisible until a reminder silently fails to arrive.
+   * Never fatal — the rest of the API works fine without a mailer.
+   */
+  const mail = await verifyMailer();
+  if (mail.mode === 'console') {
+    console.log('[mail] not configured — messages will be logged, not sent.');
+    console.log('[mail] see server/docs/gmail-setup.md to enable Gmail.');
+  } else if (mail.ok) {
+    console.log(`[mail] Gmail ready (${mail.mode}).`);
+  } else {
+    console.error(`[mail] Gmail credentials rejected (${mail.mode}):`, mail.error);
+  }
+
+  startScheduler();
 });
 
 export default app;

@@ -74,6 +74,16 @@ model Motorcycle {
   currentMileage  Int     @map("current_mileage")
   avgKmPerDay     Int?    @map("avg_km_per_day")
 
+  // When currentMileage was last actually changed. `updatedAt` cannot serve
+  // here: editing the plate or the bike name bumps it too, which would make a
+  // months-old odometer reading look fresh and suppress the reminder that the
+  // rider most needs. Nullable so existing rows are honestly "unknown".
+  mileageUpdatedAt DateTime? @map("mileage_updated_at")
+
+  // Last time we asked the rider for a fresh reading, so the nudge cannot
+  // repeat daily once a bike goes quiet.
+  lastNudgedAt DateTime? @map("last_nudged_at")
+
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   services  Service[]
@@ -96,6 +106,16 @@ model ServiceInterval {
   itemName            String @map("item_name")
   intervalKm          Int    @map("interval_km")
   lastServiceMileage  Int    @map("last_service_mileage")
+
+  // Notification bookkeeping. Without these, a daily sweep would email about
+  // the same overdue chain every morning until the rider serviced it — which is
+  // how people learn to filter you into the bin.
+  //
+  // The status is stored alongside the timestamp so an ESCALATION still gets
+  // through: an item that was "due soon" yesterday and is "overdue" today is
+  // genuinely new information and should not be suppressed as a duplicate.
+  lastNotifiedAt     DateTime? @map("last_notified_at")
+  lastNotifiedStatus String?   @map("last_notified_status")
 
   motorcycle Motorcycle @relation(fields: [motorcycleId], references: [id], onDelete: Cascade)
 
