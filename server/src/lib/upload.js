@@ -15,8 +15,21 @@ import { badRequest } from './http.js';
  *
  * uploads/ is gitignored: it is user data, not source.
  */
+/*
+ * Where the files live.
+ *
+ * Overridable because most hosts give a web service an EPHEMERAL filesystem:
+ * on Render, anything written beside the code is wiped on every deploy and
+ * every restart, so invoice photos would silently vanish while the database
+ * still held "/uploads/<name>.jpg" rows pointing at nothing.
+ *
+ * In production point UPLOAD_DIR at a mounted persistent disk (Render Disks:
+ * mount path /var/data, then UPLOAD_DIR=/var/data/uploads). See
+ * docs/deployment.md — object storage is the better long-term answer.
+ */
 const here = path.dirname(fileURLToPath(import.meta.url));
-export const UPLOAD_DIR = path.resolve(here, '../../uploads');
+export const UPLOAD_DIR =
+  process.env.UPLOAD_DIR?.trim() || path.resolve(here, '../../uploads');
 
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
