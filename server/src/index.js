@@ -24,7 +24,24 @@ import startScheduler from './scheduler.js';
 
 const app = express();
 
-app.use(cors());
+/*
+ * CORS.
+ *
+ * In development anything may call the API. In production CORS_ORIGIN pins it
+ * to the deployed frontend — a comma-separated list, because Vercel gives a
+ * project a stable domain AND a fresh URL for every preview deployment:
+ *
+ *   CORS_ORIGIN=https://semmt.vercel.app,https://semmt-git-main-you.vercel.app
+ *
+ * Auth travels in an Authorization header from localStorage, not a cookie, so
+ * credentials are not enabled and a stolen origin cannot ride along on a
+ * browser session. Restricting it is still worth doing.
+ */
+const allowedOrigins = process.env.CORS_ORIGIN?.split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+app.use(cors({ origin: allowedOrigins?.length ? allowedOrigins : true }));
 app.use(express.json());
 
 // Uploaded invoice photos. Service.invoicePhoto stores "/uploads/<name>".
