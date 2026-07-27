@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react';
-import { Camera, Eye, EyeOff, Upload } from 'lucide-react';
+import { useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
+import AvatarPicker from '../../components/ui/AvatarPicker/AvatarPicker';
 import Brand from '../../components/ui/Brand/Brand';
 import Button from '../../components/ui/Button/Button';
 import ErrorState from '../../components/ui/ErrorState/ErrorState';
@@ -11,7 +12,6 @@ import {
   TextField,
 } from '../../components/ui/Field/Field';
 import useAuth from '../../hooks/useAuth';
-import fileToResizedDataUrl from '../../lib/image';
 import {
   COUNTRIES,
   DEFAULT_COUNTRY,
@@ -37,7 +37,6 @@ const BLANK = {
 export default function RegisterPage() {
   const { register } = useAuth();
   const navigate = useNavigate();
-  const photoInputRef = useRef(null);
 
   const [form, setForm] = useState(BLANK);
   const [dial, setDial] = useState(DEFAULT_DIAL);
@@ -67,17 +66,6 @@ export default function RegisterPage() {
     // Keep the dial code in step with the chosen country.
     setDial(dialFor(country));
     setErrors((e) => ({ ...e, country: undefined, state: undefined }));
-  }
-
-  async function onPhotoPicked(event) {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    try {
-      setPhoto(await fileToResizedDataUrl(file));
-      setErrors((e) => ({ ...e, photo: undefined }));
-    } catch (err) {
-      setErrors((e) => ({ ...e, photo: err.message }));
-    }
   }
 
   function validate() {
@@ -171,56 +159,11 @@ export default function RegisterPage() {
 
         <form className={styles.form} onSubmit={onSubmit} noValidate>
           {/* profilePicture is nullable — this whole block is optional. */}
-          <div className={styles.photoBlock}>
-            <span className={styles.photoWell}>
-              {photo ? (
-                <img className={styles.photoPreview} src={photo} alt="" />
-              ) : (
-                <Camera size={24} aria-hidden="true" />
-              )}
-            </span>
-            <span className={styles.photoText}>
-              <span className={styles.photoLabel}>Profile picture</span>
-              <span className={styles.photoHint}>
-                Optional — add a photo of you or your bike.
-              </span>
-              <span className={styles.photoActions}>
-                <Button
-                  variant="secondary"
-                  brandLabel
-                  type="button"
-                  onClick={() => photoInputRef.current?.click()}
-                >
-                  <Upload size={15} aria-hidden="true" />
-                  Choose photo
-                </Button>
-                {photo && (
-                  <button
-                    type="button"
-                    className={styles.photoRemove}
-                    onClick={() => {
-                      setPhoto(null);
-                      if (photoInputRef.current) photoInputRef.current.value = '';
-                    }}
-                  >
-                    Remove
-                  </button>
-                )}
-              </span>
-              {errors.photo && (
-                <span className={styles.photoHint} role="alert">
-                  {errors.photo}
-                </span>
-              )}
-              <input
-                ref={photoInputRef}
-                type="file"
-                accept="image/*"
-                className={styles.photoInput}
-                onChange={onPhotoPicked}
-              />
-            </span>
-          </div>
+          <AvatarPicker
+            value={photo}
+            onChange={setPhoto}
+            hint="Optional — add a photo of you or your bike."
+          />
 
           <TextField
             label="Username" name="userName" autoComplete="username"
