@@ -8,7 +8,11 @@
     "start": "node src/index.js",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
-    "prisma:studio": "prisma studio"
+    "prisma:studio": "prisma studio",
+    "gmail:token": "node scripts/gmail-token.mjs",
+    "reminders:run": "node scripts/send-reminders.mjs",
+    "reminders:dry": "node scripts/send-reminders.mjs --dry",
+    "reminders:reset": "node scripts/send-reminders.mjs --reset"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.9.0",
@@ -19,6 +23,8 @@
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
     "multer": "^2.2.0",
+    "node-cron": "^4.6.0",
+    "nodemailer": "^9.0.3",
     "pg": "^8.22.0"
   },
   "devDependencies": {
