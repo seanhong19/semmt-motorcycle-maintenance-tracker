@@ -2,21 +2,9 @@ import dns from 'node:dns';
 import nodemailer from 'nodemailer';
 
 /*
- * Prefer IPv4 when resolving hostnames.
- *
- * Node 17 changed the default DNS result order to "verbatim", meaning it uses
- * whatever order the resolver returns — which for smtp.gmail.com puts an IPv6
- * address first. Render (like several hosts) has no outbound IPv6 route, so the
- * connection fails before TLS with:
- *
- *   connect ENETUNREACH 2404:6800:4003:c01::6c:465
- *
- * That surfaces as an authentication failure in the log even though no
- * credential was ever sent, because the socket never opened.
- *
- * This is a process-wide setting rather than a transport option: nodemailer
- * builds its own connect options and does not forward `family` to net.connect,
- * so there is no per-connection way to express it.
+ * Also prefer IPv4 for everything else in the process (pg, fetch). Harmless
+ * where IPv6 works, and it costs nothing. It does NOT fix nodemailer — see
+ * resolveIpv4Host below for why.
  */
 dns.setDefaultResultOrder(process.env.DNS_RESULT_ORDER?.trim() || 'ipv4first');
 
@@ -50,6 +38,75 @@ const PORT = Number(process.env.SMTP_PORT ?? 465); // 587 + STARTTLS also works
 const SECURE = process.env.SMTP_SECURE
   ? process.env.SMTP_SECURE === 'true'
   : PORT === 465;
+
+/* Set SMTP_FORCE_IPV4=false only on a network with no IPv4 route at all. */
+const FORCE_IPV4 = process.env.SMTP_FORCE_IPV4 !== 'false';
+
+let ipv4HostPromise = null;
+
+/**
+ * Resolve the SMTP host to a literal IPv4 address.
+ *
+ * WHY THIS IS NECESSARY, and why the obvious fixes do not work:
+ *
+ * Nodemailer does not use dns.lookup(). It resolves hostnames itself in
+ * lib/shared/index.js with dns.Resolver().resolve4() AND resolve6(), and then
+ * picks one of the combined results AT RANDOM:
+ *
+ *   const host = addresses[Math.floor(Math.random() * addresses.length)];
+ *
+ * So on a host with no outbound IPv6 route — Render, among others — roughly
+ * half of all connections pick an unroutable AAAA record and die with
+ * ENETUNREACH. It does retry the remaining addresses, but every failed attempt
+ * first burns a full connection timeout, which is why a two-user sweep took
+ * four minutes.
+ *
+ * dns.setDefaultResultOrder('ipv4first') cannot help: it only affects
+ * dns.lookup(), which nodemailer never calls. There is no `family` option on
+ * the transport either — nodemailer builds its own connect options.
+ *
+ * Passing a literal IP short-circuits all of it. resolveHostname() returns
+ * early when net.isIP(host) is true, so the random pick never happens. The
+ * hostname is then supplied separately as `tls.servername` so certificate
+ * validation still verifies against smtp.gmail.com rather than the IP.
+ */
+function resolveIpv4Host() {
+  if (ipv4HostPromise) return ipv4HostPromise;
+
+  ipv4HostPromise = (async () => {
+    /*
+     * lookup() first, not resolve4(). lookup() goes through the operating
+     * system resolver (getaddrinfo), which honours /etc/hosts and whatever the
+     * platform is configured to use. resolve4() talks to a DNS server directly
+     * via c-ares and fails outright on machines whose resolver it cannot reach
+     * — it returns ECONNREFUSED on plenty of Windows setups, including the one
+     * this was developed on.
+     */
+    try {
+      const { address } = await dns.promises.lookup(HOST, { family: 4 });
+      if (address) return address;
+    } catch {
+      // fall through to the DNS-server path
+    }
+
+    try {
+      const [address] = await dns.promises.resolve4(HOST);
+      if (address) return address;
+    } catch {
+      // fall through to the warning
+    }
+
+    // Never fail silently here: falling back to the hostname reinstates exactly
+    // the random IPv4/IPv6 pick this function exists to avoid.
+    console.warn(
+      `[mail] could not resolve an IPv4 address for ${HOST}; using the hostname. ` +
+        'On a host with no IPv6 route this may fail with ENETUNREACH.',
+    );
+    return HOST;
+  })();
+
+  return ipv4HostPromise;
+}
 
 function readConfig() {
   const user = process.env.GMAIL_USER?.trim();
@@ -98,20 +155,50 @@ function readConfig() {
   };
 }
 
-let cached = null;
+let cachedConfig = null;
+let cachedTransport = null;
 
-/** The transport plus the mode it resolved to. Built once, then reused. */
+/**
+ * Mode, sending identity and user — everything except the transport itself.
+ * Stays synchronous because callers that only need the mode (the /status route,
+ * the sweep's configuration check) should not have to await a DNS lookup.
+ */
 export function getMailer() {
-  if (!cached) {
-    const config = readConfig();
-    cached = { ...config, transport: nodemailer.createTransport(config.options) };
-  }
-  return cached;
+  if (!cachedConfig) cachedConfig = readConfig();
+  return cachedConfig;
 }
 
-/** Test-only: drop the memoised transport so new env vars take effect. */
+/**
+ * The nodemailer transport. Async because building it resolves the SMTP host
+ * to an IPv4 address first — see resolveIpv4Host. Built once, then reused.
+ */
+export async function getTransport() {
+  if (cachedTransport) return cachedTransport;
+
+  const { mode, options } = getMailer();
+
+  if (mode === 'console' || !FORCE_IPV4) {
+    cachedTransport = nodemailer.createTransport(options);
+    return cachedTransport;
+  }
+
+  const address = await resolveIpv4Host();
+  cachedTransport = nodemailer.createTransport({
+    ...options,
+    host: address,
+    // The certificate is issued for the hostname, not the IP, so TLS must be
+    // told which name to verify against. Without this every connection fails
+    // certificate validation.
+    tls: { ...(options.tls ?? {}), servername: HOST },
+  });
+  return cachedTransport;
+}
+
+/** Test-only: drop the memoised config and transport so new env vars apply. */
 export function resetMailer() {
-  cached = null;
+  cachedConfig = null;
+  cachedTransport = null;
+  ipv4HostPromise = null;
 }
 
 export const isMailConfigured = () => getMailer().mode !== 'console';
@@ -123,9 +210,10 @@ export const isMailConfigured = () => getMailer().mode !== 'console';
  * still perfectly usable).
  */
 export async function verifyMailer() {
-  const { transport, mode } = getMailer();
+  const { mode } = getMailer();
   if (mode === 'console') return { ok: true, mode };
   try {
+    const transport = await getTransport();
     await transport.verify();
     return { ok: true, mode };
   } catch (error) {
@@ -138,7 +226,7 @@ export async function verifyMailer() {
  * @returns {Promise<{sent: boolean, mode: string, messageId?: string}>}
  */
 export async function sendMail({ to, subject, text, html }) {
-  const { transport, from, mode } = getMailer();
+  const { from, mode } = getMailer();
 
   if (mode === 'console') {
     console.log(
@@ -148,6 +236,7 @@ export async function sendMail({ to, subject, text, html }) {
     return { sent: false, mode };
   }
 
+  const transport = await getTransport();
   const info = await transport.sendMail({ from, to, subject, text, html });
   return { sent: true, mode, messageId: info.messageId };
 }
