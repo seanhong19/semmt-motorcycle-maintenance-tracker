@@ -116,7 +116,11 @@ app.listen(PORT, async () => {
   } else if (mail.ok) {
     console.log(`[mail] Gmail ready (${mail.mode}).`);
   } else {
-    console.error(`[mail] Gmail credentials rejected (${mail.mode}):`, mail.error);
+    // Deliberately not "credentials rejected" — a network failure never gets
+    // as far as authenticating, and mislabelling it costs an afternoon of
+    // regenerating tokens that were never the problem. describeSmtpError()
+    // says which kind it is.
+    console.error(`[mail] Gmail check failed (${mail.mode}):`, mail.error);
   }
 
   startScheduler();

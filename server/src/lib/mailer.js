@@ -1,4 +1,24 @@
+import dns from 'node:dns';
 import nodemailer from 'nodemailer';
+
+/*
+ * Prefer IPv4 when resolving hostnames.
+ *
+ * Node 17 changed the default DNS result order to "verbatim", meaning it uses
+ * whatever order the resolver returns — which for smtp.gmail.com puts an IPv6
+ * address first. Render (like several hosts) has no outbound IPv6 route, so the
+ * connection fails before TLS with:
+ *
+ *   connect ENETUNREACH 2404:6800:4003:c01::6c:465
+ *
+ * That surfaces as an authentication failure in the log even though no
+ * credential was ever sent, because the socket never opened.
+ *
+ * This is a process-wide setting rather than a transport option: nodemailer
+ * builds its own connect options and does not forward `family` to net.connect,
+ * so there is no per-connection way to express it.
+ */
+dns.setDefaultResultOrder(process.env.DNS_RESULT_ORDER?.trim() || 'ipv4first');
 
 /*
  * Gmail SMTP transport.
@@ -138,6 +158,26 @@ export async function sendMail({ to, subject, text, html }) {
  */
 export function describeSmtpError(error) {
   const raw = error?.response ?? error?.message ?? String(error);
+  const code = error?.code ?? '';
+
+  /*
+   * Network failures first. These are NOT credential problems — the socket
+   * never opened, so nothing was ever authenticated. Reporting them as
+   * "credentials rejected" sends you off regenerating a refresh token that was
+   * fine all along.
+   */
+  if (code === 'ENETUNREACH' || /ENETUNREACH/.test(raw)) {
+    return `${raw} — network unreachable. This is an IPv6 address the host cannot route to; the fix is to resolve IPv4 first (DNS_RESULT_ORDER=ipv4first, the default here). Not a credential problem.`;
+  }
+  if (code === 'ETIMEDOUT' || /Connection timeout|ETIMEDOUT/i.test(raw)) {
+    return `${raw} — the SMTP connection timed out. Either the host blocks outbound port ${PORT}, or it is routing to an unreachable address. Try SMTP_PORT=587 with SMTP_SECURE=false. Not a credential problem.`;
+  }
+  if (code === 'ECONNREFUSED' || /ECONNREFUSED/.test(raw)) {
+    return `${raw} — connection refused. Check SMTP_HOST and SMTP_PORT. Not a credential problem.`;
+  }
+  if (/EAI_AGAIN|ENOTFOUND/.test(raw)) {
+    return `${raw} — DNS lookup failed for the SMTP host. Not a credential problem.`;
+  }
 
   if (/invalid_grant/i.test(raw)) {
     return `${raw} — the refresh token is expired or revoked. Apps left in "Testing" publishing status get tokens that die after 7 days; publish the OAuth consent screen or re-run "npm run gmail:token".`;
