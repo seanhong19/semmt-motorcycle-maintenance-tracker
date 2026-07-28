@@ -42,6 +42,28 @@ const SECURE = process.env.SMTP_SECURE
 /* Set SMTP_FORCE_IPV4=false only on a network with no IPv4 route at all. */
 const FORCE_IPV4 = process.env.SMTP_FORCE_IPV4 !== 'false';
 
+/*
+ * Fail fast instead of hanging.
+ *
+ * Nodemailer's defaults are far too patient for a scheduled job: two minutes to
+ * establish a connection, ten minutes of socket inactivity. When a host blocks
+ * the SMTP port — packets silently dropped rather than refused — every attempt
+ * waits out the full two minutes, and nodemailer then retries the remaining
+ * addresses. A two-user sweep took four minutes of pure waiting, and repeated
+ * triggers stacked on top of each other because nothing had finished.
+ *
+ * Gmail normally answers in one to four seconds, so these are still generous.
+ */
+const CONNECTION_TIMEOUT = Number(process.env.SMTP_CONNECTION_TIMEOUT ?? 15000);
+const GREETING_TIMEOUT = Number(process.env.SMTP_GREETING_TIMEOUT ?? 15000);
+const SOCKET_TIMEOUT = Number(process.env.SMTP_SOCKET_TIMEOUT ?? 30000);
+
+const TIMEOUTS = {
+  connectionTimeout: CONNECTION_TIMEOUT,
+  greetingTimeout: GREETING_TIMEOUT,
+  socketTimeout: SOCKET_TIMEOUT,
+};
+
 let ipv4HostPromise = null;
 
 /**
@@ -126,6 +148,7 @@ function readConfig() {
         host: HOST,
         port: PORT,
         secure: SECURE,
+        ...TIMEOUTS,
         auth: { type: 'OAuth2', user, clientId, clientSecret, refreshToken },
       },
     };
@@ -140,6 +163,7 @@ function readConfig() {
         host: HOST,
         port: PORT,
         secure: SECURE,
+        ...TIMEOUTS,
         // Google shows app passwords as "abcd efgh ijkl mnop"; the spaces are
         // presentational and are rejected if sent, so strip them.
         auth: { user, pass: appPassword.replace(/\s+/g, '') },

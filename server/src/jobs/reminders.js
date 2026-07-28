@@ -12,7 +12,30 @@ import { isMailConfigured } from '../lib/mailer.js';
  * must not abort everybody else's mail.
  */
 
-export async function runReminderSweep({ now = new Date(), dryRun = false } = {}) {
+/*
+ * Only one sweep at a time.
+ *
+ * The trigger endpoint, the in-process cron and a manual Postman call can all
+ * fire independently, and a slow sweep is exactly when someone retries. Without
+ * this, each retry starts another full pass: concurrent passes open SMTP
+ * connections in parallel, race each other to write the same lastNotifiedAt
+ * rows, and can send the same rider two copies of the same digest. Overlapping
+ * calls now return the run already in progress rather than starting a new one.
+ */
+let inFlight = null;
+
+export async function runReminderSweep(options = {}) {
+  if (inFlight) {
+    console.warn('[reminders] a sweep is already running — joining it rather than starting another.');
+    return inFlight;
+  }
+  inFlight = doSweep(options).finally(() => {
+    inFlight = null;
+  });
+  return inFlight;
+}
+
+async function doSweep({ now = new Date(), dryRun = false } = {}) {
   const startedAt = Date.now();
 
   if (!isMailConfigured() && !dryRun) {
