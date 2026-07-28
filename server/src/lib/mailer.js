@@ -1,5 +1,6 @@
 import dns from 'node:dns';
 import nodemailer from 'nodemailer';
+import { sendViaGmailApi, verifyGmailApi } from './gmail-api.js';
 
 /*
  * Also prefer IPv4 for everything else in the process (pg, fetch). Harmless
@@ -140,6 +141,24 @@ function readConfig() {
   const appPassword = process.env.GMAIL_APP_PASSWORD?.trim();
 
   if (user && clientId && clientSecret && refreshToken) {
+    /*
+     * With OAuth2 credentials, HTTPS is the default channel rather than SMTP.
+     *
+     * Hosts that block outbound SMTP — Render among them — make the SMTP path
+     * fail with an unexplained timeout on every port, while port 443 always
+     * works. Since the Gmail API accepts exactly the same credentials and
+     * produces an identical message, defaulting to it removes a whole class of
+     * deployment failure. Set MAIL_TRANSPORT=smtp to force the old path.
+     */
+    if (process.env.MAIL_TRANSPORT?.trim() !== 'smtp') {
+      return {
+        mode: 'gmail-api',
+        user,
+        from,
+        credentials: { clientId, clientSecret, refreshToken },
+      };
+    }
+
     return {
       mode: 'oauth2',
       user,
@@ -234,9 +253,14 @@ export const isMailConfigured = () => getMailer().mode !== 'console';
  * still perfectly usable).
  */
 export async function verifyMailer() {
-  const { mode } = getMailer();
+  const { mode, credentials } = getMailer();
   if (mode === 'console') return { ok: true, mode };
   try {
+    if (mode === 'gmail-api') {
+      // Obtaining an access token exercises the whole credential chain.
+      await verifyGmailApi(credentials);
+      return { ok: true, mode };
+    }
     const transport = await getTransport();
     await transport.verify();
     return { ok: true, mode };
@@ -258,6 +282,12 @@ export async function sendMail({ to, subject, text, html }) {
         `  (set GMAIL_USER + credentials in server/.env to send for real)`,
     );
     return { sent: false, mode };
+  }
+
+  if (mode === 'gmail-api') {
+    const { credentials } = getMailer();
+    const sent = await sendViaGmailApi(credentials, { from, to, subject, text, html });
+    return { sent: true, mode, messageId: sent.messageId };
   }
 
   const transport = await getTransport();
