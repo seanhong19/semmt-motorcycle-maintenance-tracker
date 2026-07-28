@@ -1,0 +1,81 @@
+name: Daily maintenance reminders
+
+# Triggers the SEMMT reminder sweep once a day.
+#
+# Why this exists rather than the in-process scheduler: Render's free tier
+# spins a web service down after ~15 minutes of inactivity, and a sleeping
+# process runs no timers, so the node-cron job in the API would simply never
+# fire. REMINDER_ENABLED=false disables it there and this workflow drives the
+# sweep from outside instead.
+#
+# Why GitHub Actions rather than cron-job.org: waking a sleeping Render
+# instance takes roughly 50 seconds, and most free cron services abandon a
+# request after 30. This runner will wait as long as it needs to.
+
+on:
+  schedule:
+    # 00:00 UTC = 08:00 Asia/Kuala_Lumpur (UTC+8).
+    # GitHub cron is ALWAYS UTC — it does not read REMINDER_TZ, so the offset
+    # has to be applied here by hand.
+    - cron: '0 0 * * *'
+  # Lets you run it from the Actions tab without waiting for tomorrow.
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Compute without sending any email'
+        type: boolean
+        default: false
+
+jobs:
+  send-reminders:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      # A sleeping instance cannot answer the trigger in time, so wake it
+      # first with a cheap request and wait until it is actually serving.
+      - name: Wake the API
+        run: |
+          echo "Waking ${{ vars.API_URL }} ..."
+          for i in $(seq 1 30); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 \
+              "${{ vars.API_URL }}/api/health" || echo 000)
+            if [ "$code" = "200" ]; then
+              echo "Awake after ${i} attempt(s)."
+              exit 0
+            fi
+            echo "  attempt ${i}: HTTP ${code} — waiting"
+            sleep 5
+          done
+          echo "::error::API did not become healthy within ~150s"
+          exit 1
+
+      - name: Trigger the reminder sweep
+        run: |
+          DRY="${{ inputs.dry_run == true && '?dry=true' || '' }}"
+          echo "POST /api/notifications/run${DRY}"
+
+          # --wait=true so this step reports the real outcome rather than a
+          # bare 202. The instance is already awake by now, so the extra time
+          # costs nothing.
+          SEP=$([ -n "$DRY" ] && echo '&' || echo '?')
+          response=$(curl -s -w '\n%{http_code}' --max-time 300 \
+            -X POST \
+            -H "x-reminder-secret: ${{ secrets.REMINDER_TRIGGER_SECRET }}" \
+            "${{ vars.API_URL }}/api/notifications/run${DRY}${SEP}wait=true")
+
+          body=$(echo "$response" | sed '$d')
+          code=$(echo "$response" | tail -n1)
+
+          echo "HTTP $code"
+          echo "$body"
+
+          if [ "$code" != "200" ] && [ "$code" != "202" ]; then
+            echo "::error::Sweep trigger failed with HTTP $code"
+            exit 1
+          fi
+
+          echo "### Reminder sweep" >> $GITHUB_STEP_SUMMARY
+          echo '```json' >> $GITHUB_STEP_SUMMARY
+          echo "$body" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY

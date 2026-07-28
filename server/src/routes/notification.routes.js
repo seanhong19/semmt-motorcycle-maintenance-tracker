@@ -26,6 +26,18 @@ const router = Router();
  * Guarded by REMINDER_TRIGGER_SECRET. With no secret set the route stays off
  * rather than open — an unauthenticated "email all users" endpoint is not
  * something to leave lying around by accident.
+ *
+ * ACKNOWLEDGES IMMEDIATELY (202) and sweeps in the background.
+ *
+ * Awaiting the sweep before responding made the response time the sum of a
+ * cold start, the SMTP handshake and every user's mail — comfortably past the
+ * 30-second timeout most free cron services allow. The caller would report a
+ * timeout for a job that had in fact started, which is both alarming and
+ * useless as a signal. The scheduler only needs to know the request was
+ * accepted; the outcome belongs in the server log.
+ *
+ * `?wait=true` restores the synchronous behaviour for manual testing, where
+ * seeing the result matters more than responding quickly.
  */
 router.post('/run', async (req, res) => {
   const secret = process.env.REMINDER_TRIGGER_SECRET?.trim();
@@ -38,7 +50,20 @@ router.post('/run', async (req, res) => {
     req.get('authorization')?.replace(/^Bearer\s+/i, '');
   if (provided !== secret) throw unauthorized('Invalid trigger secret');
 
-  res.json(await runReminderSweep({ dryRun: req.query.dry === 'true' }));
+  const dryRun = req.query.dry === 'true';
+
+  if (req.query.wait === 'true') {
+    return res.json(await runReminderSweep({ dryRun }));
+  }
+
+  res.status(202).json({ accepted: true, dryRun, startedAt: new Date().toISOString() });
+
+  // Nothing is awaiting this, so it must never reject — an unhandled rejection
+  // would take the whole API process down with it.
+  runReminderSweep({ dryRun }).catch((error) => {
+    console.error('[reminders] background sweep failed:', error);
+  });
+  return undefined;
 });
 
 router.use(requireAuth);
