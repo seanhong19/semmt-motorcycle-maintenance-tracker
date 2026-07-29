@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import prisma from '../lib/prisma.js';
 import requireAuth from '../middleware/auth.js';
-import { conflict, notFound, requireFields, toInt } from '../lib/http.js';
+import { notFound, requireFields, toInt } from '../lib/http.js';
 
 /*
  * Mounted at /api/motorcycles — Prisma `Motorcycle`.
@@ -28,17 +28,15 @@ router.get('/', async (req, res) => {
 
 router.post('/', async (req, res) => {
   requireFields(req.body, ['plateNumber', 'motorcycleType', 'currentMileage']);
+  // Uppercased for consistent display; plates are not case-significant.
   const plateNumber = String(req.body.plateNumber).trim().toUpperCase();
 
   /*
-   * plateNumber is @unique GLOBALLY, not per user. Check first so a clash
-   * returns 409 rather than a raw Prisma P2002 -> 500. The message must not
-   * reveal that the plate belongs to a different account.
+   * No uniqueness check. plateNumber used to be globally @unique, which meant
+   * one account could permanently block another from registering a bike it
+   * genuinely owns — a typo, or a previous owner who never removed the record.
+   * The app has no way to arbitrate that, so it no longer tries.
    */
-  if (await prisma.motorcycle.findUnique({ where: { plateNumber } })) {
-    throw conflict('That plate number is already registered');
-  }
-
   const bike = await prisma.motorcycle.create({
     data: {
       userId: req.userId,
@@ -87,12 +85,8 @@ router.patch('/:id', async (req, res) => {
     data.avgKmPerDay = toInt(req.body.avgKmPerDay, 'avgKmPerDay', { optional: true });
   }
   if (req.body.plateNumber !== undefined) {
-    const plateNumber = String(req.body.plateNumber).trim().toUpperCase();
-    const clash = await prisma.motorcycle.findUnique({ where: { plateNumber } });
-    if (clash && clash.id !== req.params.id) {
-      throw conflict('That plate number is already registered');
-    }
-    data.plateNumber = plateNumber;
+    // No clash check — see the note in POST / above.
+    data.plateNumber = String(req.body.plateNumber).trim().toUpperCase();
   }
 
   res.json(await prisma.motorcycle.update({ where: { id: req.params.id }, data }));
