@@ -69,7 +69,12 @@ model User {
 model Motorcycle {
   id              String  @id @default(uuid(7)) @db.Uuid
   userId          String  @map("user_id") @db.Uuid
-  plateNumber     String  @unique @map("plate_number")
+  // NOT unique, deliberately. A globally unique plate meant one account could
+  // permanently block another from registering a bike it actually owns — a
+  // typo, or a previous owner who never deleted the record, and the real owner
+  // is stuck with no way to resolve it from inside the app. A plate is not
+  // ours to arbitrate, so the constraint was removed.
+  plateNumber     String  @map("plate_number")
   motorcycleType  String  @map("motorcycle_type")
   currentMileage  Int     @map("current_mileage")
   avgKmPerDay     Int?    @map("avg_km_per_day")

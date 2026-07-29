@@ -16,7 +16,10 @@
     "gmail:token": "node scripts/gmail-token.mjs",
     "reminders:run": "node scripts/send-reminders.mjs",
     "reminders:dry": "node scripts/send-reminders.mjs --dry",
-    "reminders:reset": "node scripts/send-reminders.mjs --reset"
+    "reminders:reset": "node scripts/send-reminders.mjs --reset",
+    "test": "node --test \"tests/**/*.test.js\"",
+    "test:unit": "node --test \"tests/unit/**/*.test.js\"",
+    "test:integration": "node --test \"tests/integration/**/*.test.js\""
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.9.0",

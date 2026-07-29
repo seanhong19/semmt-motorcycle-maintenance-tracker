@@ -34,3 +34,5 @@ src/generated/prisma
 uploads/
 
 docs/
+
+tests/
